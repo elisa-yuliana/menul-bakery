@@ -43,23 +43,33 @@
                     </li>
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('bahan') ? ' active' : '' }}" href="{{ route('bahan.index') }}">
-                            <img src="{{ asset('img\icons\cart-fill.svg') }}" class="me-2 icon-putih"> Bahan
+                            <img src="{{ asset('img/icons/box-seam-fill.svg') }}" class="me-2 icon-putih"> Bahan
                         </a>
                     </li>
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('bahanMasuk') ? ' active' : '' }}" href="{{ route('bahan_masuk.index') }}">
-                            <img src="{{ asset('img\icons\cart-plus-fill.svg') }}" class="me-2 icon-putih"> Bahan Masuk
+                            <img src="{{ asset('img/icons/inbox-fill.svg') }}" class="me-2 icon-putih"> Bahan Masuk
                         </a>
                     </li>
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('bahanKeluar') ? ' active' : '' }}" href="{{ route('bahan_keluar.index') }}">
-                            <img src="{{ asset('img\icons\cart-dash-fill.svg') }}" class="me-2 icon-putih"> Bahan Keluar
+                            <img src="{{ asset('img/icons/dropbox.svg') }}" class="me-2 icon-putih"> Bahan Keluar
                         </a>
                     </li>
                     @if (auth()->user()->role === 'admin')
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('laporan') ? ' active' : '' }}" href="{{ route('laporan.index') }}">
                             <img src="{{ asset('img\icons\file-earmark-bar-graph-fill.svg') }}" class="me-2 icon-putih"> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-white {{ request()->is('penjualan') ? ' active' : '' }}" href="{{ route('penjualan.index') }}">
+                            <img src="{{ asset('img\icons\cart-fill.svg') }}" class="me-2 icon-putih"> penjualan
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-white {{ request()->is('master-roti') ? 'active' : '' }}" href="{{ route('roti.index') }}">
+                           <img src="{{ asset('img\icons\fork-knife.svg') }}" class="me-2 icon-putih"> Data Roti
                         </a>
                     </li>
 

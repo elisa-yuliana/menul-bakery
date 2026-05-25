@@ -7,6 +7,7 @@ use App\Http\Controllers\BahanMasukController;
 use App\Http\Controllers\BahanKeluarController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PenjualanController;
 
 // --- GUEST: Hanya bisa diakses jika BELUM login ---
 Route::middleware('guest')->group(function () {
@@ -51,6 +52,14 @@ Route::middleware('auth')->group(function () {
     // Bahan Keluar
     Route::get('/bahan-keluar', [BahanKeluarController::class,'index'])->name('bahan_keluar.index');
     Route::post('/bahan-keluar/store', [BahanKeluarController::class, 'store'])->name('bahan_keluar.store');
+
+    // Route untuk fitur penjualan toko Semarang
+    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
+    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+    // Route untuk Master Data Roti
+Route::get('/master-roti', [PenjualanController::class, 'rotiIndex'])->name('roti.index');
+Route::post('/master-roti', [PenjualanController::class, 'rotiStore'])->name('roti.store');
+Route::delete('/master-roti/{id}', [PenjualanController::class, 'rotiDestroy'])->name('roti.destroy');
 
     // Laporan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
