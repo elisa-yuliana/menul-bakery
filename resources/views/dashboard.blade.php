@@ -12,7 +12,7 @@
     </div>
 </div>
     <div class="container mt-4">
-        <h1 class="mb-4">Dashboard</h1>
+        <h3 class="mb-4">Dashboard</h3>
         <div class="row mb-4">
             <div class="col-md-4">
                 <div class="card card-custom text-dark border-primary bg-light shadow mb-3">
@@ -58,6 +58,39 @@
             </div>
         </div>
     </div>
+
+    <div class="row mt-2">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm border-0" style="border-radius: 10px;">
+            <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between align-items-center">
+                <h5 class="card-title font-weight-bold text-dark m-0">5 Roti Terlaris</h5>
+                
+                <form action="{{ url()->current() }}" method="GET" id="formBulan">
+    <select name="bulan_grafik" class="form-control form-control-sm" onchange="document.getElementById('formBulan').submit()" style="border-radius: 5px; width: 130px;">
+        @foreach($daftarBulan as $angka => $nama_roti)
+            <option value="{{ $angka }}" {{ $bulanDipilih == $angka ? 'selected' : '' }}>
+                {{ $nama_roti }}
+            </option>
+        @endforeach
+    </select>
+</form>
+            </div>
+            
+            <div class="card-body">
+    <div style="position: relative; height: 280px; width: 100%">
+        <canvas id="chartDoughnutRoti" 
+                width="1200" 
+                height="600"
+                data-labels="{{ json_encode($chartLabels) }}" 
+                data-data="{{ json_encode($chartData) }}">
+        </canvas>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+
 
     <div class="container mt-4">
         <div class="row g-4">
@@ -227,10 +260,15 @@
     </div>
 @endsection
         @push('scripts')
-            <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
-            <script src="{{ asset('js/format-rupiah.js') }}"></script>
             <script src="{{ asset('js/jquery.min.js') }}"></script>
-            <script src="{{ asset('js/select2.min.js') }}"></script>
+
+<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+
+<script src="{{ asset('js/select2.min.js') }}"></script>
+
+
+<script src="{{ asset('js/format-rupiah.js') }}"></script>
+<script src="{{ asset('js/dashboard-chart.js') }}"></script>
             <script>
                 $(document).ready(function() {
                     $('.js-select2').select2({
