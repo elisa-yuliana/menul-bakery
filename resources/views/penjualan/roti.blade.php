@@ -74,12 +74,52 @@
                                         <td><span class="badge badge-secondary p-2 text-dark">{{ $roti->kategori ?? '-' }}</span></td>
                                         <td class="text-right">Rp {{ number_format($roti->harga_jual, 0, ',', '.') }}</td>
                                         <td>
+                                            <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#modalEdit{{ $roti->id }}">
+                                                    Edit
+                                                </button>
                                             <form action="{{ route('roti.destroy', $roti->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus varian ini?')">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Hapus</button>
                                             </form>
                                         </td>
+                                            <!-- Modal Edit -->
+                                            <div class="modal fade" id="modalEdit{{ $roti->id }}" tabindex="-1" aria-labelledby="modalEditLabel{{ $roti->id }}" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="modalEditLabel{{ $roti->id }}">Edit Varian Roti</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <form action="{{ route('roti.update', $roti->id) }}" method="POST">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <div class="modal-body">
+                                                                <div class="form-group mb-3">
+                                                                    <label class="text-muted font-weight-bold small">NAMA ROTI</label>
+                                                                    <input type="text" name="nama_roti" class="form-control" value="{{ $roti->nama_roti }}" required style="height: 40px;">
+                                                                </div>
+                                                                <div class="form-group mb-3">
+                                                                    <label class="text-muted font-weight-bold small">HARGA JUAL (RP)</label>
+                                                                    <input type="text" class="form-control input-harga" 
+                                                                                id="harga_display_edit_{{ $roti->id }}" 
+                                                                                data-target="harga_jual_edit_{{ $roti->id }}" 
+                                                                                value="{{ number_format($roti->harga_jual, 0, ',', '.') }}">
+                                                                    <input type="hidden" name="harga_jual" id="harga_jual_edit_{{ $roti->id }}" value="{{ $roti->harga_jual }}">
+                                                                </div>
+                                                                <div class="form-group mb-4">
+                                                                    <label class="text-muted font-weight-bold small">KATEGORI (OPSIONAL)</label>
+                                                                    <input type="text" name="kategori" class="form-control" value="{{ $roti->kategori }}" style="height: 40px;">
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
                                     </tr>
                                 @empty
                                     <tr>

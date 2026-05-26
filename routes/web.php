@@ -59,6 +59,8 @@ Route::middleware('auth')->group(function () {
     // Route untuk Master Data Roti
 Route::get('/master-roti', [PenjualanController::class, 'rotiIndex'])->name('roti.index');
 Route::post('/master-roti', [PenjualanController::class, 'rotiStore'])->name('roti.store');
+Route::get('/master-roti/{id}/edit', [PenjualanController::class, 'rotiEdit'])->name('roti.edit');
+Route::put('/master-roti/{id}', [PenjualanController::class, 'rotiUpdate'])->name('roti.update');
 Route::delete('/master-roti/{id}', [PenjualanController::class, 'rotiDestroy'])->name('roti.destroy');
 
     // Laporan

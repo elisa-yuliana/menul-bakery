@@ -82,6 +82,21 @@ public function rotiStore(Request $request)
 
     return redirect()->back()->with('success', 'Varian roti baru berhasil ditambahkan!');
 }
+// Menampilkan form edit untuk varian roti tertentu
+// Ubah dari "update" menjadi "rotiUpdate"
+public function rotiUpdate(Request $request, $id)
+{
+    $request->validate([
+        'nama_roti' => 'required',
+        'harga_jual' => 'required|integer|min:0',
+        'kategori' => 'nullable|string|max:255',
+    ]);
+
+    $roti = Roti::findOrFail($id);
+    $roti->update($request->all());
+
+    return redirect()->route('roti.index')->with('success', 'Data diperbarui!');
+}
 
 // Menghapus data roti jika diperlukan
 public function rotiDestroy($id)
