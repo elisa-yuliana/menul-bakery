@@ -57,7 +57,6 @@
                                 <input type="email" name="email" class="form-control" placeholder="nama@email.com" required>
                             </div>
 
-                            <!-- Input Password dengan Fitur Mata -->
                             <div class="mb-3">
                                 <label class="form-label">Password</label>
                                 <div class="input-group">
@@ -68,7 +67,6 @@
                                 </div>
                             </div>
 
-                            <!-- Input Konfirmasi Password dengan Fitur Mata -->
                             <div class="mb-3">
                                 <label class="form-label">Konfirmasi Password</label>
                                 <div class="input-group">
@@ -88,7 +86,6 @@
         </div>
     </div>
 
-    <!-- Script jQuery & Password Toggle -->
     <script src="{{ asset('js/jquery.min.js') }}"></script>
     <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>

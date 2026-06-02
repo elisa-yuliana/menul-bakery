@@ -56,12 +56,6 @@ class AuthController extends Controller
 
     User::create($validated);
 
-    // LOGIKA KRUSIAL:
-    // Jika yang mendaftarkan adalah Admin yang sedang login
-    if (Auth::check() && Auth::user()->role === 'admin') {
-        return redirect()->route('admin.users.index')->with('success', 'Staff baru berhasil didaftarkan.');
-    }
-
     // Jika pendaftaran dilakukan oleh orang umum (Guest)
     return redirect()->route('login')->with('success', 'Pendaftaran berhasil, silakan login.');
 }

@@ -11,20 +11,34 @@ class BahanKeluarController extends Controller
     public function index(Request $request)
 {
     $bahans = Bahan::all(); 
-    $query = BahanKeluar::with('bahan')->oldest();
-    if ($request->has('all')) {
-        $tanggalDipilih = null; 
-    } elseif ($request->has('today')) {
-        $tanggalDipilih = now()->toDateString();
-        $query->whereDate('tanggal_keluar', $tanggalDipilih);
-    } else {
-        $tanggalDipilih = $request->get('filter_tanggal', now()->toDateString());
-        $query->whereDate('tanggal_keluar', $tanggalDipilih);
+    $query = BahanKeluar::with('bahan');
+
+    // Ambil input awal
+    $start_date = $request->start_date;
+    $end_date = $request->end_date;
+
+    // KONDISI 1: Jika tombol 'Semua Data' ditekan
+    if ($request->has('all') && $request->all == 'true') {
+        // Jangan tambahkan whereDate atau whereBetween (biarkan query mengambil semua)
+        // Kosongkan variabel tanggal agar input kembali menjadi dd/mm/yyyy
+        $start_date = null;
+        $end_date = null;
+    }
+    // KONDISI 2: Jika tombol 'Hari ini' ditekan
+    elseif ($request->has('today')) {
+        $today = date('Y-m-d');
+        $query->whereDate('tanggal_keluar', $today);
+        $start_date = $today;
+        $end_date = $today;
+    } 
+    // KONDISI 3: Jika menggunakan filter rentang tanggal biasa
+    elseif ($request->filled('start_date') && $request->filled('end_date')) {
+        $query->whereBetween('tanggal_keluar', [$start_date, $end_date]);
     }
 
-    $data = $query->get();
+    $data = $query->latest()->get();
 
-    return view('bahan_keluar.index', compact('data', 'bahans', 'tanggalDipilih'));
+    return view('bahan_keluar.index', compact('data', 'bahans', 'start_date', 'end_date'));
 }
     public function store(Request $request)
 {

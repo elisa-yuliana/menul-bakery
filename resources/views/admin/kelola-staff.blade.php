@@ -12,9 +12,6 @@
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-white">
                     <h6 class="m-0 font-weight-bold text-primary">Daftar Akun Karyawan</h6>
-                    <a href="{{ route('admin.staff.create') }}" class="btn btn-primary btn-sm shadow-sm">
-                        <i class="fas fa-user-plus fa-sm text-white-50"></i> Tambah Staff
-                    </a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">

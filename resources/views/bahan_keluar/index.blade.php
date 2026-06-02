@@ -8,11 +8,11 @@
         <div class="header-actions d-flex align-items-center py-1 mt-2">
             <form action="{{ route('bahan_keluar.index') }}" method="GET" class="filter-form">
 
-            <input type="date"
-                name="filter_tanggal"
-                class="input-date border-dark"
-                value="{{ $tanggalDipilih ?? date('Y-m-d') }}"
-                onchange="this.form.submit()">
+            <label class="text-dark">Dari:</label>
+                <input type="date" name="start_date" value="{{ $start_date ?? '' }}" class="input-date border-dark">
+            <label class="text-dark">Sampai:</label>
+                <input type="date" name="end_date" value="{{ $end_date ?? '' }}" class="input-date border-dark">
+            <button type="submit" class="btn btn-light border-dark btn-sm fw-bold text-dark">Filter</button>
 
                 <button type="submit" name="today" value="true" 
                     class="btn btn-light border-dark btn-sm fw-bold text-dark">
@@ -55,7 +55,7 @@
                                 <th>Bahan</th>
                                 <th>Jumlah Stok Awal</th>
                                 <th>Jumlah Stok Keluar</th>
-                                <th>jumlah total</th>
+                                <th>Stok Sekarang</th>
                             </tr>
                         </thead>
                         <tbody>

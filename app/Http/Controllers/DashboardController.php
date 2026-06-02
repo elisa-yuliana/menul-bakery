@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Bahan;
 use App\Models\BahanMasuk;
 use App\Models\BahanKeluar;
@@ -41,9 +42,18 @@ class DashboardController extends Controller
     
     $tahunSekarang = Carbon::now()->year;
 
-   // === GANTI TOTAL QUERY DENGAN INI ===
-    // Kita kunci langsung ke string '2026-05' untuk memastikan datanya keluar dulu
-    $targetBulanTahun = '2026-05'; 
+   // === TAMBAHAN BARU: LOGIKA GRAFIK ROTI TERLARIS ===
+    // Ambil dari request, jika ada, pastikan formatnya diubah jadi 2 digit (misal: 6 jadi 06)
+    if ($request->has('bulan_grafik')) {
+        $bulanDipilih = sprintf('%02d', $request->get('bulan_grafik'));
+    } else {
+        $bulanDipilih = date('m'); // Default bulan sekarang (pasti 2 digit, misal '06' untuk Juni)
+    }
+    
+    $tahunSekarang = Carbon::now()->year;
+
+    // === PERBAIKAN DI SINI: Satukan tahun dan bulan yang dipilih secara dinamis ===
+    $targetBulanTahun = $tahunSekarang . '-' . $bulanDipilih; // Hasilnya: '2026-06' jika pilih Juni
 
     $topRoti = \App\Models\Penjualan::join('rotis', 'penjualans.roti_id', '=', 'rotis.id')
         ->select('rotis.nama_roti', \Illuminate\Support\Facades\DB::raw('SUM(penjualans.jumlah) as total_terjual'))
@@ -72,6 +82,8 @@ class DashboardController extends Controller
         '05' => 'Mei',     '06' => 'Juni',     '07' => 'Juli',  '08' => 'Agustus', 
         '09' => 'September','10' => 'Oktober',  '11' => 'November','12' => 'Desember'
     ];
+    
+    $user = Auth::user();
 
     // === RETURN VIEW DENGAN COMPACT SEMUA VARIABEL ===
     return view('dashboard', compact(
@@ -84,7 +96,8 @@ class DashboardController extends Controller
         'chartLabels',   // Tambahan untuk grafik
         'chartData',     // Tambahan untuk grafik
         'daftarBulan',   // Tambahan untuk grafik
-        'bulanDipilih'   // Tambahan untuk grafik
+        'bulanDipilih',  // Tambahan untuk grafik
+        'user'            // Tambahan untuk menampilkan informasi pengguna
     ));
 }
     public function tandaiLunas($id)

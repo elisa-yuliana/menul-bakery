@@ -54,6 +54,12 @@
                 <div class="card-header bg-white border-0 pt-4">
                     <h5 class="card-title font-weight-bold text-dark m-0">Daftar Menu Menul Bakery</h5>
                 </div>
+                <div class="search-container">
+                            <input type="text" id="cariBahan" class="form-control" placeholder="Ketik nama bahan untuk mencari...">
+                            <span class="input-group-text bg-primary text-white">
+                                <img src="{{ ('img\icons\search.svg') }}" class=" align-items-center icon-putih">
+                            </span>
+                        </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover text-center align-middle">

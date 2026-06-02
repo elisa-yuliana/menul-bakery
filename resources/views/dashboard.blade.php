@@ -1,11 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<!-- Bagian yang dilihat semua orang (Staff & Admin) -->
-<div class="d-flex align-items-center justify-content-end p-3" style="border-bottom: 2px solid #e3e6f0;">
+<div class="d-flex align-items-center justify-content-end p-1" style="border-bottom: 2px solid #e3e6f0;">
     <div class="text-end me-3">
-        <p class="mb-0 small font-weight-bold text-dark">{{ Auth::user()->name }}</p>
-        <small class="text-muted" style="font-size: 10px;">{{ strtoupper(Auth::user()->role) }}</small>
+        <p class="mb-0 small font-weight-bold text-dark">{{ $user->name }}</p>
+        <small class="text-muted" style="font-size: 10px;">{{ strtoupper($user->role) }}</small>
     </div>
     <div class="profile-picture">
         <img src="{{ asset('img/icons/person-circle.svg') }}" width="35" height="35" class="rounded-circle">
@@ -13,7 +12,7 @@
 </div>
     <div class="container mt-4">
         <h3 class="mb-4">Dashboard</h3>
-        <div class="row mb-4">
+        <div class="row mb-1">
             <div class="col-md-4">
                 <div class="card card-custom text-dark border-primary bg-light shadow mb-3">
                     <div class="card-body">
@@ -59,38 +58,34 @@
         </div>
     </div>
 
-    <div class="row mt-2">
-    <div class="col-md-12 mb-4">
+    <div class="row mt-1">
+    <div class="col-md-12 mb-10">
         <div class="card shadow-sm border-0" style="border-radius: 10px;">
             <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between align-items-center">
-                <h5 class="card-title font-weight-bold text-dark m-0">5 Roti Terlaris</h5>
-                
+                <h5 class="card-title font-weight-bold text-dark m-0">5 Roti Terlaris</h5>                
                 <form action="{{ url()->current() }}" method="GET" id="formBulan">
-    <select name="bulan_grafik" class="form-control form-control-sm" onchange="document.getElementById('formBulan').submit()" style="border-radius: 5px; width: 130px;">
-        @foreach($daftarBulan as $angka => $nama_roti)
-            <option value="{{ $angka }}" {{ $bulanDipilih == $angka ? 'selected' : '' }}>
-                {{ $nama_roti }}
-            </option>
-        @endforeach
-    </select>
-</form>
+                    <select name="bulan_grafik" class="form-control form-control-sm" onchange="document.getElementById('formBulan').submit()" style="border-radius: 5px; width: 130px;">
+                        @foreach($daftarBulan as $angka => $nama_roti)
+                            <option value="{{ $angka }}" {{ $bulanDipilih == $angka ? 'selected' : '' }}>
+                                {{ $nama_roti }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
             </div>
-            
             <div class="card-body">
-    <div style="position: relative; height: 280px; width: 100%">
-        <canvas id="chartDoughnutRoti" 
-                width="1200" 
-                height="600"
-                data-labels="{{ json_encode($chartLabels) }}" 
-                data-data="{{ json_encode($chartData) }}">
-        </canvas>
-    </div>
-</div>
+                <div style="position: relative; height: 235px; margin-top:-40px; width: 100%">
+                    <canvas id="chartDoughnutRoti" 
+                            width="1200" 
+                            height="600"
+                            data-labels="{{ json_encode($chartLabels) }}" 
+                            data-data="{{ json_encode($chartData) }}">
+                    </canvas>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-
-
 
     <div class="container mt-4">
         <div class="row g-4">
@@ -127,9 +122,6 @@
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <a href="{{ route('bahan.edit', $item->id) }}" class="btn btn-warning btn-sm p-0 px-2 text-white">
-                                                edit
-                                            </a>
                                             <form action="{{ route('bahan.lunas', $item->id) }}" method="POST" class="d-inline">
                                             @csrf
                                                 <button type="button" class="btn btn-success btn-sm p-0 px-2" data-bs-toggle="modal" data-bs-target="#modalLunas{{ $item->id }}">
@@ -198,9 +190,6 @@
                                             </td>
                                         <td>{{ $item->stok_minimum }}</td>
                                             <td class="text-center">
-                                                        <a href="{{ route('bahan.edit', $item->id) }}" class="btn btn-warning btn-sm p-0 px-2 text-white">
-                                                            edit
-                                                        </a>
                                             <button type="button" class="btn btn-success btn-sm p-0 px-2" data-bs-toggle="modal" data-bs-target="#modalTambahBahan{{ $item->id }}">
                                                 <img src="{{ asset('img/icons/check-lg.svg') }}" class="align-items-center icon-putih">
                                             </button>

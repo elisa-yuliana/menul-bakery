@@ -13,7 +13,6 @@
         body { background-color: #f8f9fa; }
         .register-container { margin-top: 50px; margin-bottom: 50px; }
         .card { border-radius: 8px; }
-        /* Menghilangkan shadow biru berlebih saat input fokus agar lebih bersih */
         .form-control:focus { box-shadow: none; border-color: #0d6efd; }
     </style>
 </head>

@@ -16,7 +16,7 @@
     <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
     <div class="card border-0 shadow p-4" style="width: 100%; max-width: 400px; border-radius: 8px;">
         <div class="card-body">
-            <!-- Ikon Person di atas Title (Akses Rahasia Admin) -->
+            <!-- Ikon person unruk login sebagai admin -->
             <div class="text-center mb-3">
                 <a href="{{ route('admin.login') }}" id="adminSecretLogo" style="text-decoration: none; cursor: default;">
                     <img src="{{ asset('img/icons/person-circle.svg') }}" width="50" alt="User Icon" class="mb-2">
@@ -66,7 +66,6 @@
         </div>
     </div>
 </div>
-<!-- Script jQuery & Password Toggle -->
     <script src="{{ asset('js/jquery.min.js') }}"></script>
     <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
