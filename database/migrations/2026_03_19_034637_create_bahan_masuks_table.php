@@ -14,8 +14,11 @@ return new class extends Migration
         Schema::create('bahan_masuks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('bahan_id')->constrained()->onDelete('cascade');
+            $table->integer('stok_awal');
             $table->integer('jumlah_masuk');
+            $table->integer('stok_sekarang');
             $table->date('tanggal_masuk');
+            $table->date('tanggal_expired')->nullable();
             $table->timestamps();
         });
     }

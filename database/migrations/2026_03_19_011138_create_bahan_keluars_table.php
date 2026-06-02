@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('bahan_keluars', function (Blueprint $table) {
             $table->id();
             $table->foreignId('bahan_id')->constrained()->onDelete('cascade');
+            $table->integer('stok_awal');
             $table->integer('jumlah_keluar');
             $table->date('tanggal_keluar');
+            $table->integer('stok_sekarang');
             $table->timestamps();
         });
     }

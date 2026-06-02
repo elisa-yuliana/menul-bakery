@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('rotis', function (Blueprint $table) {
             $table->id();
             $table->string('nama_roti');
-            $table->integer('harga_jual'); // Menggunakan integer untuk nominal Rupiah bulat
-            $table->string('kategori')->nullable(); // Contoh: Roti Manis, Roti Tawar
-            $table->timestamps(); // Membuat kolom created_at dan updated_at
+            $table->integer('harga_jual');
+            $table->string('kategori')->nullable();
+            $table->timestamps();
         });
     }
 
