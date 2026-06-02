@@ -8,11 +8,11 @@
                         <div class="header-actions d-flex align-items-center py-1 mt-2">
                             <form action="{{ route('bahan_masuk.index') }}" method="GET" class="filter-form">
 
-                            <label class="text-dark">Dari:</label>
-                <input type="date" name="start_date" value="{{ $start_date ?? '' }}" class="input-date border-dark">
-            <label class="text-dark">Sampai:</label>
-                <input type="date" name="end_date" value="{{ $end_date ?? '' }}" class="input-date border-dark">
-            <button type="submit" class="btn btn-light border-dark btn-sm fw-bold text-dark">Filter</button>
+                                <label class="text-dark">Dari:</label>
+                                    <input type="date" name="start_date" value="{{ $start_date ?? '' }}" class="input-date border-dark">
+                                <label class="text-dark">Sampai:</label>
+                                    <input type="date" name="end_date" value="{{ $end_date ?? '' }}" class="input-date border-dark">
+                                <button type="submit" class="btn btn-light border-dark btn-sm fw-bold text-dark">Filter</button>
 
                                 <button type="submit" name="today" value="true" 
                                     class="btn btn-light border-dark btn-sm fw-bold text-dark">

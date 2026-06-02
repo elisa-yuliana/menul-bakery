@@ -153,7 +153,7 @@
                                     </tr>
                                     @empty
                                     <tr>
-                                        <td colspan="3" class="text-center text-muted py-3">Tidak ada data besok</td>
+                                        <td colspan="3" class="text-center text-muted py-3">Tidak ada notifikasi terbaru</td>
                                     </tr>
                                     @endforelse
                                 </tbody>
@@ -223,6 +223,10 @@
                                                             <div class="mb-3">
                                                                 <label class="form-label">Tanggal</label>
                                                                 <input type="date" name="tanggal_masuk" class="form-control" value="{{ date('Y-m-d') }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Tanggal Expired</label>
+                                                                <input type="date" name="tanggal_expired" class="form-control" value="{{ date('Y-m-d') }}" required>
                                                             </div>
                                                         </div>
 
