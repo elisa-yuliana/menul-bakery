@@ -13,7 +13,6 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
 {
-    // === DATA INVENTORIS BAHAN (KODE LAMA KAMU) ===
     $bahans = Bahan::all();
     $bahanMasuk = BahanMasuk::all();
     $bahanKeluar = BahanKeluar::all();
@@ -32,28 +31,15 @@ class DashboardController extends Controller
         ->distinct('bahan_id')
         ->count('bahan_id');
         
-   // === TAMBAHAN BARU: LOGIKA GRAFIK ROTI TERLARIS ===
-    // Ambil dari request, jika ada, pastikan formatnya diubah jadi 2 digit (misal: 5 jadi 05)
+   // GRAFIK ROTI TERLARIS
     if ($request->has('bulan_grafik')) {
         $bulanDipilih = sprintf('%02d', $request->get('bulan_grafik'));
     } else {
-        $bulanDipilih = date('m'); // Default bulan sekarang (pasti 2 digit, misal '05')
+        $bulanDipilih = date('m');
     }
     
     $tahunSekarang = Carbon::now()->year;
-
-   // === TAMBAHAN BARU: LOGIKA GRAFIK ROTI TERLARIS ===
-    // Ambil dari request, jika ada, pastikan formatnya diubah jadi 2 digit (misal: 6 jadi 06)
-    if ($request->has('bulan_grafik')) {
-        $bulanDipilih = sprintf('%02d', $request->get('bulan_grafik'));
-    } else {
-        $bulanDipilih = date('m'); // Default bulan sekarang (pasti 2 digit, misal '06' untuk Juni)
-    }
-    
-    $tahunSekarang = Carbon::now()->year;
-
-    // === PERBAIKAN DI SINI: Satukan tahun dan bulan yang dipilih secara dinamis ===
-    $targetBulanTahun = $tahunSekarang . '-' . $bulanDipilih; // Hasilnya: '2026-06' jika pilih Juni
+    $targetBulanTahun = $tahunSekarang . '-' . $bulanDipilih;
 
     $topRoti = \App\Models\Penjualan::join('rotis', 'penjualans.roti_id', '=', 'rotis.id')
         ->select('rotis.nama_roti', \Illuminate\Support\Facades\DB::raw('SUM(penjualans.jumlah) as total_terjual'))
@@ -62,30 +48,22 @@ class DashboardController extends Controller
         ->orderBy('total_terjual', 'desc')
         ->limit(5)
         ->get();
-
-    // 3. Pecah data penjualan ke array untuk dibaca Chart.js
-    // 3. Pecah data penjualan ke array untuk dibaca Chart.js
     $chartLabels = [];
     $chartData = [];
     foreach ($topRoti as $roti) {
         $chartLabels[] = $roti->nama_roti;
         $chartData[] = (int) $roti->total_terjual;
-    } // 👈 Batas akhir foreach
-    
-    // Pindahkan dd() ke SINI (Luar Foreach) untuk melihat hasil aslinya
-    //dd($chartLabels, $chartData);
+    }
 
-    // 4. Daftar nama bulan untuk komponen select/dropdown filter di Blade
-    // === UBAH BAGIAN INI: Berikan leading zero '0' dan tanda petik pada key bulannya ===
+    // Daftar nama bulan 
     $daftarBulan = [
         '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April', 
         '05' => 'Mei',     '06' => 'Juni',     '07' => 'Juli',  '08' => 'Agustus', 
         '09' => 'September','10' => 'Oktober',  '11' => 'November','12' => 'Desember'
     ];
-    
+
     $user = Auth::user();
 
-    // === RETURN VIEW DENGAN COMPACT SEMUA VARIABEL ===
     return view('dashboard', compact(
         'bahans',
         'bahanMasuk',
@@ -93,11 +71,11 @@ class DashboardController extends Controller
         'totalBahan',
         'datajatuhtempo',
         'stoklimit',
-        'chartLabels',   // Tambahan untuk grafik
-        'chartData',     // Tambahan untuk grafik
-        'daftarBulan',   // Tambahan untuk grafik
-        'bulanDipilih',  // Tambahan untuk grafik
-        'user'            // Tambahan untuk menampilkan informasi pengguna
+        'chartLabels',   
+        'chartData',     
+        'daftarBulan',  
+        'bulanDipilih', 
+        'user'         
     ));
 }
     public function tandaiLunas($id)

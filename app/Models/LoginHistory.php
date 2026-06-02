@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class LoginHistory extends Model
 {
     use HasFactory;
-
-    // Tentukan kolom mana saja yang boleh diisi secara massal
     protected $fillable = [
         'user_id',
         'name',
@@ -18,8 +16,7 @@ class LoginHistory extends Model
         'login_at',
     ];
 
-    // Beritahu Laravel bahwa 'login_at' adalah sebuah tanggal (Carbon instance)
-    // agar Anda bisa melakukan format tanggal di view nanti (misal: ->format('H:i'))
+    // pemberitahuan bahwa'login_at' adalah sebuah tanggal (Carbon instance)
     protected $casts = [
         'login_at' => 'datetime',
     ];

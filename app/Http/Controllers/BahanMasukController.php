@@ -12,26 +12,22 @@ class BahanMasukController extends Controller
 {
     $bahans = Bahan::all(); 
     $query = BahanMasuk::with('bahan');
-
-    // Ambil input awal
     $start_date = $request->start_date;
     $end_date = $request->end_date;
 
-    // KONDISI 1: Jika tombol 'Semua Data' ditekan
+    // tombol semua data
     if ($request->has('all') && $request->all == 'true') {
-        // Jangan tambahkan whereDate atau whereBetween (biarkan query mengambil semua)
-        // Kosongkan variabel tanggal agar input kembali menjadi dd/mm/yyyy
         $start_date = null;
         $end_date = null;
     }
-    // KONDISI 2: Jika tombol 'Hari ini' ditekan
+    // tombol hari ini
     elseif ($request->has('today')) {
         $today = date('Y-m-d');
         $query->whereDate('tanggal_masuk', $today);
         $start_date = $today;
         $end_date = $today;
     } 
-    // KONDISI 3: Jika menggunakan filter rentang tanggal biasa
+    // tombol filter rentang tanggal
     elseif ($request->filled('start_date') && $request->filled('end_date')) {
         $query->whereBetween('tanggal_masuk', [$start_date, $end_date]);
     }

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // --- STAFF/UMUM SECTION ---
+    // login dan register untuk staff
     public function showLoginForm() {
         return view('auth.login');
     }
@@ -25,7 +25,6 @@ class AuthController extends Controller
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
 
-        // SIMPAN HISTORI LOGIN DISINI
         LoginHistory::create([
             'user_id'    => Auth::id(),
             'name'       => Auth::user()->name,
@@ -56,14 +55,12 @@ class AuthController extends Controller
 
     User::create($validated);
 
-    // Jika pendaftaran dilakukan oleh orang umum (Guest)
     return redirect()->route('login')->with('success', 'Pendaftaran berhasil, silakan login.');
 }
 
-    // --- ADMIN SECTION (Tambahan Baru) ---
-
+    // login dan register untuk admin
     public function showAdminLoginForm() {
-        return view('auth.admin-login'); // Pastikan file ini ada
+        return view('auth.admin-login'); 
     }
 
     public function adminLogin(Request $request) {
@@ -76,7 +73,6 @@ class AuthController extends Controller
         if (Auth::user()->role === 'admin') {
             $request->session()->regenerate();
 
-            // SIMPAN HISTORI LOGIN DISINI
             LoginHistory::create([
                 'user_id'    => Auth::id(),
                 'name'       => Auth::user()->name,
@@ -96,7 +92,7 @@ class AuthController extends Controller
 }
 
     public function showAdminRegisterForm() {
-        return view('auth.admin-register'); // Pastikan file ini ada
+        return view('auth.admin-register');
     }
 
     public function adminRegister(Request $request) {
@@ -107,14 +103,14 @@ class AuthController extends Controller
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['role'] = 'admin'; // Paksa jadi admin karena lewat register khusus admin
+        $validated['role'] = 'admin';
 
         User::create($validated);
 
-        return redirect()->route('admin.login')->with('success', 'Akun admin berhasil dibuat. Silakan login.'); // Setelah daftar admin, arahkan ke login admin untuk keamanan
+        return redirect()->route('admin.login')->with('success', 'Akun admin berhasil dibuat. Silakan login.');
     }
 
-    // --- LOGOUT ---
+    // LOGOUT
     public function logout(Request $request) {
         Auth::logout();
         $request->session()->invalidate();
@@ -122,15 +118,10 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-
-// ... di dalam class AuthController ...
-
 public function index()
 {
-    // Mengambil semua user untuk daftar staff
-    $users = User::all();
-    
-    // Mengambil 20 histori login terbaru untuk audit
+    $users = User::all();   
+    // 20 histori login terbaru 
     $histories = LoginHistory::orderBy('login_at', 'desc')->take(20)->get();
 
     return view('admin.kelola-staff', compact('users', 'histories'));
@@ -141,7 +132,7 @@ public function destroyStaff($id)
     $user = User::findOrFail($id);
 
     // Mencegah admin menghapus dirinya sendiri
-    if ($user->id == Auth::id()) { // Auth::id() adalah fungsi bawaan Laravel
+    if ($user->id == Auth::id()) { 
         return back()->with('error', 'Anda tidak bisa menghapus akun sendiri!');
     }
 

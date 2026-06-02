@@ -9,12 +9,9 @@ use Carbon\Carbon;
 
 class PenjualanController extends Controller
 {
-    // 1. Menampilkan halaman input penjualan
     public function index(Request $request)
 {
     $rotis = Roti::all(); 
-
-    // Ambil tanggal dari request, jika kosong ATAU tombol hari_ini ditekan, set langsung ke hari ini
     if ($request->has('hari_ini') || !$request->filled('dari_tanggal') || !$request->filled('sampai_tanggal')) {
         $dari_tanggal = \Carbon\Carbon::today()->toDateString();
         $sampai_tanggal = \Carbon\Carbon::today()->toDateString();
@@ -24,7 +21,7 @@ class PenjualanController extends Controller
             ->orderBy('tanggal_terjual', 'desc')
             ->get();
     } else {
-        // Jika admin mengisi filter rentang tanggal secara manual
+        // filter rentang tanggal
         $dari_tanggal = $request->dari_tanggal;
         $sampai_tanggal = $request->sampai_tanggal;
 
@@ -36,7 +33,6 @@ class PenjualanController extends Controller
 
     return view('penjualan.index', compact('rotis', 'riwayatPenjualan', 'dari_tanggal', 'sampai_tanggal'));
 }
-    // 2. Menyimpan data transaksi roti terjual
     public function store(Request $request)
     {
         $request->validate([
@@ -45,12 +41,10 @@ class PenjualanController extends Controller
             'tanggal_terjual' => 'required|date'
         ]);
 
-        // Ambil data roti terpilih untuk mendapatkan harga satuannya
         $roti = Roti::findOrFail($request->roti_id);
         $harga_satuan = $roti->harga_jual;
         $subtotal = $harga_satuan * $request->jumlah;
 
-        // Simpan data ke tabel penjualans
         Penjualan::create([
             'roti_id' => $request->roti_id,
             'jumlah' => $request->jumlah,
@@ -62,48 +56,43 @@ class PenjualanController extends Controller
 
         return redirect()->back()->with('success', 'Data penjualan berhasil dicatat!');
     }
-    // Menampilkan halaman daftar roti dan form tambah roti
-public function rotiIndex()
-{
-    $rotis = Roti::all();
-    return view('penjualan.roti', compact('rotis'));
-}
+    public function rotiIndex()
+    {
+        $rotis = Roti::all();
+        return view('penjualan.roti', compact('rotis'));
+    }
 
-// Menyimpan varian roti baru ke database
-public function rotiStore(Request $request)
-{
-    $request->validate([
-        'nama_roti' => 'required|string|max:255',
-        'harga_jual' => 'required|integer|min:0',
-        'kategori' => 'nullable|string|max:255',
-    ]);
+    public function rotiStore(Request $request)
+    {
+        $request->validate([
+            'nama_roti' => 'required|string|max:255',
+            'harga_jual' => 'required|integer|min:0',
+            'kategori' => 'nullable|string|max:255',
+        ]);
 
-    Roti::create($request->all());
+        Roti::create($request->all());
 
-    return redirect()->back()->with('success', 'Varian roti baru berhasil ditambahkan!');
-}
-// Menampilkan form edit untuk varian roti tertentu
-// Ubah dari "update" menjadi "rotiUpdate"
-public function rotiUpdate(Request $request, $id)
-{
-    $request->validate([
-        'nama_roti' => 'required',
-        'harga_jual' => 'required|integer|min:0',
-        'kategori' => 'nullable|string|max:255',
-    ]);
+        return redirect()->back()->with('success', 'Varian roti baru berhasil ditambahkan!');
+    }
+    public function rotiUpdate(Request $request, $id)
+    {
+        $request->validate([
+            'nama_roti' => 'required',
+            'harga_jual' => 'required|integer|min:0',
+            'kategori' => 'nullable|string|max:255',
+        ]);
 
-    $roti = Roti::findOrFail($id);
-    $roti->update($request->all());
+        $roti = Roti::findOrFail($id);
+        $roti->update($request->all());
 
-    return redirect()->route('roti.index')->with('success', 'Data diperbarui!');
-}
+        return redirect()->route('roti.index')->with('success', 'Data diperbarui!');
+    }
 
-// Menghapus data roti jika diperlukan
-public function rotiDestroy($id)
-{
-    $roti = Roti::findOrFail($id);
-    $roti->delete();
+    public function rotiDestroy($id)
+    {
+        $roti = Roti::findOrFail($id);
+        $roti->delete();
 
-    return redirect()->back()->with('success', 'Data roti berhasil dihapus!');
-}
+        return redirect()->back()->with('success', 'Data roti berhasil dihapus!');
+    }
 }
