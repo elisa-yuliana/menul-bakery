@@ -56,7 +56,7 @@
                             <img src="{{ asset('img/icons/dropbox.svg') }}" class="me-2 icon-putih"> Bahan Keluar
                         </a>
                     </li>
-                    @if (auth()->user()->role === 'admin')
+                    <!-- @if (auth()->user()->role === 'admin') -->
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('laporan') ? ' active' : '' }}" href="{{ route('laporan.index') }}">
                             <img src="{{ asset('img\icons\file-earmark-bar-graph-fill.svg') }}" class="me-2 icon-putih"> Laporan
@@ -80,20 +80,19 @@
                     </li>
                     @endif
                     <li class="nav-item mb-2">
-                        <!-- Ubah onclick agar memicu modal Bootstrap -->
+                        <!-- tombol modal logout  -->
                         <a class="nav-link text-white {{ request()->is('logout') ? ' active' : '' }}" 
                         href="#" 
                         data-bs-toggle="modal" 
                         data-bs-target="#logoutModal">
                             <img src="{{ asset('img/icons/box-arrow-left.svg') }}" class="me-2 icon-putih"> logout
                         </a>
-
                         <!-- Form tetap disembunyikan di sini -->
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                             @csrf
                         </form>
                     </li>
-                                    <!-- Logout Modal -->
+                        <!-- Logout Modal -->
                     <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
                         <div class="modal-dialog ">
                             <div class="modal-content">

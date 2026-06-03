@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Bahan;
 use App\Models\BahanKeluar;
+use Carbon\Carbon;
 
 class BahanKeluarController extends Controller
 {
@@ -31,7 +32,11 @@ class BahanKeluarController extends Controller
         elseif ($request->filled('start_date') && $request->filled('end_date')) {
             $query->whereBetween('tanggal_keluar', [$start_date, $end_date]);
         }
-
+        else {
+            $query->whereDate('tanggal_keluar', Carbon::today());
+             $start_date = Carbon::today()->toDateString();
+             $end_date = Carbon::today()->toDateString();
+        }
         $data = $query->latest()->get();
 
         return view('bahan_keluar.index', compact('data', 'bahans', 'start_date', 'end_date'));
