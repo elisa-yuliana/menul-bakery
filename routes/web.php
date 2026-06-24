@@ -62,6 +62,8 @@ Route::post('/master-roti', [PenjualanController::class, 'rotiStore'])->name('ro
 Route::get('/master-roti/{id}/edit', [PenjualanController::class, 'rotiEdit'])->name('roti.edit');
 Route::put('/master-roti/{id}', [PenjualanController::class, 'rotiUpdate'])->name('roti.update');
 Route::delete('/master-roti/{id}', [PenjualanController::class, 'rotiDestroy'])->name('roti.destroy');
+// Route untuk menambahkan  resep roti
+Route::post('/master-roti/{id}/resep', [PenjualanController::class, 'rotiResepStore'])->name('roti.resep.store');
 
     // Laporan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');

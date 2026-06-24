@@ -16,4 +16,14 @@ class Roti extends Model
     {
         return $this->hasMany(Penjualan::class);
     }
+
+    /**
+     * Relasi Banyak-ke-Banyak ke tabel Bahan melalui tabel pivot resep_roti
+     */
+    public function bahans()
+    {
+        return $this->belongsToMany(Bahan::class, 'resep_roti')
+                    ->withPivot('jumlah_dibutuhkan', 'porsi_resep')
+                    ->withTimestamps();
+    }
 }
