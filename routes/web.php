@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
     // Bahan Keluar
     Route::get('/bahan-keluar', [BahanKeluarController::class,'index'])->name('bahan_keluar.index');
     Route::post('/bahan-keluar/store', [BahanKeluarController::class, 'store'])->name('bahan_keluar.store');
+    Route::post('/bahan-keluar/produksi', [BahanKeluarController::class, 'prosesProduksi'])->name('bahan_keluar.produksi');
 
     // Route untuk fitur penjualan toko Semarang
     Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');

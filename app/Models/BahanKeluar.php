@@ -12,6 +12,8 @@ class BahanKeluar extends Model
     'jumlah_keluar',
     'stok_sekarang',
     'tanggal_keluar',
+    'tanggal_keluar', 
+    'keterangan'
 ];
 public function bahan()
 {
