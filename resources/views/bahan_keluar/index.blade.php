@@ -67,18 +67,17 @@
                         <td>{{ \Carbon\Carbon::parse($d->tanggal_keluar)->format('d-m-Y') }}</td>
                         <td>{{ $d->bahan->nama_bahan }}</td>
                         
-                        <!-- Perbaikan menggunakan data snapshot database agar akurat -->
                         <td>
                             {{ $d->stok_awal }} 
-                            {{ $d->bahan->satuan == 'gram' ? 'g' : $d->bahan->satuan }}
+                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
                         </td>
                         <td>
                             {{ $d->jumlah_keluar }}
-                            {{ $d->bahan->satuan == 'gram' ? 'g' : $d->bahan->satuan }}
+                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
                         </td>
                         <td>
                             {{ $d->stok_sekarang }}
-                            {{ $d->bahan->satuan == 'gram' ? 'g' : $d->bahan->satuan }}
+                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
                         </td>
                         <td class="text-muted small">{{ $d->keterangan ?? '-' }}</td>
                     </tr>
@@ -108,19 +107,47 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Cari Bahan</label>
-                        <select name="bahan_id" class="form-select js-select2" style="width: 100%" required>
+                        <select id="selectBahanManual" name="bahan_id" class="form-select js-select2" style="width: 100%" required>
                             <option value="">-- Ketik Nama Bahan --</option>
                             @foreach($bahans as $bahan)
-                                <option value="{{ $bahan->id }}">
-                                    {{ $bahan->nama_bahan }} (Sisa: {{ $bahan->jumlah_stok }} {{ $bahan->satuan }})
+                                <option value="{{ $bahan->id }}" 
+                                        data-satuan="{{ $bahan->satuan ?? 'pax' }}" 
+                                        data-satuan-terkecil="{{ $bahan->satuan_terkecil ?? 'gram' }}"
+                                        data-nilai-konversi="{{ $bahan->nilai_konversi ?? 1 }}">
+                                    {{ $bahan->nama_bahan }} (Sisa: {{ $bahan->jumlah_stok }} {{ $bahan->satuan_terkecil }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
+
+                    <!-- PILIHAN JENIS SATUAN YANG INGIN DIGUNAKAN -->
+                    <div class="mb-3 d-none" id="containerPilihanSatuan">
+                        <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioTerkecil" value="terkecil" checked>
+                                <label class="form-check-label" for="radioTerkecil">
+                                    Satuan Terkecil (<span id="txtSatuanTerkecil">-</span>)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioBiasa" value="biasa">
+                                <label class="form-check-label" for="radioBiasa">
+                                    Satuan (<span id="txtSatuanBiasa">-</span>)
+                                </label>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-1 dynamic-hint"></small>
+                    </div>
+
                     <div class="mb-3">
                         <label class="form-label">Jumlah Keluar</label>
-                        <input type="number" name="jumlah_keluar" step="any" class="form-control" placeholder="0" required>
+                        <div class="input-group">
+                            <input type="number" name="jumlah_keluar" id="inputJumlahKeluar" step="any" class="form-control" placeholder="0" required>
+                            <span class="input-group-text bg-light text-dark label-satuan-statis" style="min-width: 80px; text-align: center;">-</span>
+                        </div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Tanggal</label>
                         <input type="date" name="tanggal_keluar" class="form-control" value="{{ date('Y-m-d') }}" required>
@@ -191,19 +218,66 @@
 <script src="{{ asset('js/select2.min.js') }}"></script>
 <script>
     $(document).ready(function() {
-        // Select2 untuk Modal Input Manual
+        // Init Select2 Manual
         $('.js-select2').select2({
             dropdownParent: $('#modalKeluar'),
             placeholder: "Pilih Bahan",
             allowClear: true
         });
 
-        // Select2 untuk Modal Catat Produksi Otomatis
+        // Init Select2 Produksi
         $('.js-select2-produksi').select2({
             dropdownParent: $('#modalProduksi'),
             placeholder: "Cari Varian Roti",
             allowClear: true
         });
+
+        // LOGIKA PILIHAN SATUAN DINAMIS PADA INPUT MANUAL
+        $('#selectBahanManual').on('change', function() {
+            var selectedOpt = $(this).find(':selected');
+            
+            if ($(this).val() === "") {
+                $('#containerPilihanSatuan').addClass('d-none');
+                $('.label-satuan-statis').text('-');
+                return;
+            }
+
+            var satuanDasar = selectedOpt.data('satuan');
+            var satuanTerkecil = selectedOpt.data('satuan-terkecil');
+            var nilaiKonversi = selectedOpt.data('nilai-konversi');
+
+            // Set teks pada label radio button
+            $('#txtSatuanBiasa').text(satuanDasar);
+            $('#txtSatuanTerkecil').text(satuanTerkecil);
+            
+            // Tampilkan container radio button
+            $('#containerPilihanSatuan').removeClass('d-none');
+
+            // Sinkronisasi teks dinamis di samping input angka
+            updateLabelDanPetunjuk(satuanDasar, satuanTerkecil, nilaiKonversi);
+        });
+
+        // Deteksi perubahan pada pilihan radio button satuan
+        $('.radio-satuan').on('change', function() {
+            var selectedOpt = $('#selectBahanManual').find(':selected');
+            var satuanDasar = selectedOpt.data('satuan');
+            var satuanTerkecil = selectedOpt.data('satuan-terkecil');
+            var nilaiKonversi = selectedOpt.data('nilai-konversi');
+
+            updateLabelDanPetunjuk(satuanDasar, satuanTerkecil, nilaiKonversi);
+        });
+
+        function updateLabelDanPetunjuk(dasar, terkecil, konversi) {
+            var jenisSatuanTerpilih = $('.radio-satuan:checked').val();
+
+            if (jenisSatuanTerpilih === 'biasa') {
+                $('.label-satuan-statis').text(dasar);
+                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${terkecil}</b>.`);
+            } else {
+                $('.label-satuan-statis').text(terkecil);
+                $('.dynamic-hint').html(`💡 Input akan langsung dihitung berdasarkan takaran langsung unit <b>${terkecil}</b>.`);
+            }
+        }
     });
 </script>
 @endpush

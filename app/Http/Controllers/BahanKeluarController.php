@@ -5,17 +5,15 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Bahan;
 use App\Models\BahanKeluar;
-use App\Models\Roti; // Ambil Model Roti untuk membaca resep
+use App\Models\Roti; 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB; // Digunakan untuk DB Transaction
+use Illuminate\Support\Facades\DB; 
 
 class BahanKeluarController extends Controller
 {
     public function index(Request $request)
     {
         $bahans = Bahan::all(); 
-        
-        // Ambil data varian roti untuk pilihan di dropdown form produksi
         $rotis = Roti::all(); 
         
         $query = BahanKeluar::with('bahan');
@@ -44,31 +42,31 @@ class BahanKeluarController extends Controller
             $end_date = Carbon::today()->toDateString();
         }
         
-        // Catatan: Sesuai aturan Menul Bakery, tampilkan urutan dari data terlama ke terbaru (Oldest) untuk kebutuhan audit
+        // Menampilkan urutan data terlama ke terbaru (Oldest) sesuai aturan audit
         $data = $query->oldest('tanggal_keluar')->get();
 
-        // Tambahkan 'rotis' ke dalam compact agar bisa dirender di View
         return view('bahan_keluar.index', compact('data', 'bahans', 'rotis', 'start_date', 'end_date'));
     }
 
     /**
      * CATAT MANUAL: Mengeluarkan bahan baku satu per satu
+     * Sesuai kebutuhan, bagian dapur menginput langsung dalam "Gram" (Satuan Terkecil)
      */
     public function store(Request $request)
     {
         $request->validate([
             'bahan_id' => 'required|exists:bahans,id',
-            // Diubah ke 0.001 supaya bisa input desimal manual (misal: 0.5 kg)
-            'jumlah_keluar' => 'required|numeric|min:0.001', 
+            'jumlah_keluar' => 'required|numeric|min:1', // Diubah ke min:1 karena input sudah pasti dalam gram (angka bulat)
             'tanggal_keluar' => 'required|date',
         ]);
 
         $bahan = Bahan::findOrFail($request->bahan_id);
-        $stokAwal = $bahan->jumlah_stok;
-        $jumlahKeluar = $request->jumlah_keluar;
+        $stokAwal = $bahan->jumlah_stok; // Sudah dalam gram
+        $jumlahKeluar = $request->jumlah_keluar; // Dapur menginput gram langsung
         
         if ($stokAwal < $jumlahKeluar) {
-            return redirect()->back()->with('error', "Stok tidak mencukupi! Stok {$bahan->nama_bahan} saat ini hanya {$stokAwal} {$bahan->satuan}.");
+            // Mengubah teks error agar menampilkan 'satuan_terkecil' (misal: gram)
+            return redirect()->back()->with('error', "Stok tidak mencukupi! Stok {$bahan->nama_bahan} saat ini hanya {$stokAwal} {$bahan->satuan_terkecil}.");
         }
 
         $stokSekarang = $stokAwal - $jumlahKeluar;
@@ -99,39 +97,39 @@ class BahanKeluarController extends Controller
             'tanggal_keluar' => 'required|date',
         ]);
 
-        // 1. Ambil data roti beserta resepnya yang ada di tabel resep_roti
         $roti = Roti::with('bahans')->findOrFail($request->roti_id);
         $jumlahProduksi = $request->jumlah_produksi;
 
         if ($roti->bahans->isEmpty()) {
-            return redirect()->back()->with('error', "Gagal! Varian '{$roti->nama_roti}' belum memiliki formula resep. Atur resep terlebih dahulu di Master Data Roti.");
+            return redirect()->back()->with('error', "Gagal! Varian '{$roti->nama_roti}' belum memiliki formula resep.");
         }
 
-        // 2. Cek ketersediaan stok semua bahan di resep terlebih dahulu sebelum memotong
+        // 1. Cek ketersediaan stok (Semua variabel dihitung dalam satuan terkecil / gram)
         foreach ($roti->bahans as $bahan) {
             $porsiResep = $bahan->pivot->porsi_resep; 
-            $jumlahDibutuhkan = $bahan->pivot->jumlah_dibutuhkan; 
+            $jumlahDibutuhkan = $bahan->pivot->jumlah_dibutuhkan; // Pastikan isi data resep ini adalah gram (misal: 250)
             $totalKeluar = ($jumlahProduksi / $porsiResep) * $jumlahDibutuhkan;
 
             if ($bahan->jumlah_stok < $totalKeluar) {
-                return redirect()->back()->with('error', "Stok gagal dipotong! Kebutuhan {$bahan->nama_bahan} untuk membuat {$jumlahProduksi} pcs roti adalah {$totalKeluar} {$bahan->satuan}, sedangkan stok gudang hanya sisa {$bahan->jumlah_stok} {$bahan->satuan}.");
+                // Teks error menggunakan satuan_terkecil
+                return redirect()->back()->with('error', "Stok gagal dipotong! Kebutuhan {$bahan->nama_bahan} untuk membuat {$jumlahProduksi} pcs roti adalah {$totalKeluar} {$bahan->satuan_terkecil}, sedangkan stok gudang hanya sisa {$bahan->jumlah_stok} {$bahan->satuan_terkecil}.");
             }
         }
 
-        // 3. Eksekusi penyimpanan menggunakan DB Transaction agar aman
+        // 2. Eksekusi penyimpanan menggunakan DB Transaction
         DB::beginTransaction();
         try {
             foreach ($roti->bahans as $bahan) {
                 $porsiResep = $bahan->pivot->porsi_resep; 
                 $jumlahDibutuhkan = $bahan->pivot->jumlah_dibutuhkan; 
                 
-                // Kalkulasi matematika resep otomatis
+                // Kalkulasi otomatis menghasilkan angka gram yang bulat dan presisi
                 $totalKeluar = ($jumlahProduksi / $porsiResep) * $jumlahDibutuhkan;
                 
                 $stokAwal = $bahan->jumlah_stok;
                 $stokSekarang = $stokAwal - $totalKeluar;
 
-                // Simpan baris riwayat ke tabel bahan_keluars
+                // Simpan ke tabel log dengan nilai gram bersih
                 BahanKeluar::create([
                     'bahan_id' => $bahan->id,
                     'stok_awal' => $stokAwal,
@@ -147,11 +145,11 @@ class BahanKeluarController extends Controller
             }
 
             DB::commit();
-            return redirect()->back()->with('success', "Berhasil mencatat produksi {$jumlahProduksi} pcs {$roti->nama_roti}. Semua stok bahan baku resep otomatis terpotong!");
+            return redirect()->back()->with('success', "Berhasil mencatat produksi {$jumlahProduksi} pcs {$roti->nama_roti}. Semua stok otomatis terpotong rapi!");
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Terjadi kesalahan sistem saat memotong stok: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
         }
     }
 }

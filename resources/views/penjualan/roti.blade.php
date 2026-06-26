@@ -162,14 +162,18 @@
                             </div>
                         </div>
 
-                        <!-- Tabel Dinamis Masuk Sini -->
+                        <!-- KOTAK INFORMASI KONVERSI -->
+                        <div class="alert alert-warning py-2 mb-3 small">
+                            <i class="bi bi-exclamation-triangle-fill"></i> <strong>Perhatian:</strong> Masukkan jumlah takaran berdasarkan <strong>Satuan Produksi / Terkecil</strong> bahan baku (misal: gram, ml, atau pcs) agar kalkulasi pengurangan stok otomatis berjalan akurat.
+                        </div>
+
                         <h6 class="font-weight-bold text-secondary mb-3">Daftar Takaran Bahan Baku</h6>
                         <div class="table-responsive">
                             <table class="table table-bordered align-middle text-center" id="tabelBahan{{ $roti->id }}">
                                 <thead class="thead-light">
                                     <tr>
                                         <th>Pilih Bahan Baku</th>
-                                        <th style="width: 220px;">Takaran / Jumlah Dibutuhkan</th>
+                                        <th style="width: 250px;">Takaran / Jumlah Dibutuhkan</th>
                                         <th style="width: 70px;">Aksi</th>
                                     </tr>
                                 </thead>
@@ -177,16 +181,23 @@
                                     @forelse($roti->bahans as $bhn)
                                     <tr>
                                         <td>
-                                            <select name="bahan_id[]" class="form-control" required>
+                                            <select name="bahan_id[]" class="form-control select-bahan" required>
                                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <option value="{{ $masterBahan->id }}" {{ $masterBahan->id == $bhn->id ? 'selected' : '' }}>
-                                                        {{ $masterBahan->nama_bahan }} ({{ $masterBahan->satuan }})
+                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_terkecil -->
+                                                    <option value="{{ $masterBahan->id }}" 
+                                                            data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}"
+                                                            {{ $masterBahan->id == $bhn->id ? 'selected' : '' }}>
+                                                        {{ $masterBahan->nama_bahan }}
                                                     </option>
                                                 @endforeach
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center font-weight-bold" value="{{ $bhn->pivot->jumlah_dibutuhkan }}" required min="0.001">
+                                            <div class="input-group">
+                                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center font-weight-bold" value="{{ $bhn->pivot->jumlah_dibutuhkan }}" required min="0.001">
+                                                <!-- Mengubah label inisial dari data tersimpan menggunakan $bhn->satuan_terkecil -->
+                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">{{ $bhn->satuan_terkecil ?? 'gram' }}</span>
+                                            </div>
                                         </td>
                                         <td>
                                             <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
@@ -195,15 +206,19 @@
                                     @empty
                                     <tr>
                                         <td>
-                                            <select name="bahan_id[]" class="form-control" required>
+                                            <select name="bahan_id[]" class="form-control select-bahan" required>
                                                 <option value="" disabled selected>-- Pilih Bahan Baku --</option>
                                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <option value="{{ $masterBahan->id }}">{{ $masterBahan->nama_bahan }} ({{ $masterBahan->satuan }})</option>
+                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_terkecil -->
+                                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
                                                 @endforeach
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                                            <div class="input-group">
+                                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
+                                            </div>
                                         </td>
                                         <td>
                                             <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
@@ -274,6 +289,15 @@
     
     <script>
         $(document).ready(function() {
+            // Handler perubahan dropdown bahan untuk mengganti label teks satuan secara dinamis
+            $(document).on('change', '.select-bahan', function() {
+                var opsiTerpilih = $(this).find(':selected');
+                var satuanTerkecil = opsiTerpilih.data('satuan') || 'gram';
+                
+                // Cari elemen label satuan di dalam baris yang sama, lalu ubah teksnya
+                $(this).closest('tr').find('.satuan-label').text(satuanTerkecil);
+            });
+
             // Tambah baris resep dinamis
             $('.tambah-bahan-btn').click(function() {
                 var rotiId = $(this).data('id');
@@ -282,15 +306,20 @@
                 var barisBaru = `
                     <tr>
                         <td>
-                            <select name="bahan_id[]" class="form-control" required>
+                            <select name="bahan_id[]" class="form-control select-bahan" required>
                                 <option value="" disabled selected>-- Pilih Bahan Baku --</option>
                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                    <option value="{{ $masterBahan->id }}">{{ $masterBahan->nama_bahan }} ({{ $masterBahan->satuan }})</option>
+                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan -->
+                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
                                 @endforeach
                             </select>
                         </td>
                         <td>
-                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                            <div class="input-group">
+                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                                <!-- Default awal baris baru menggunakan strip (-) sebelum dipilih -->
+                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
+                            </div>
                         </td>
                         <td>
                             <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>

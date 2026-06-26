@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('nama_bahan');
             $table->date('tanggal_expired');
-            $table->string('jenis_bahan');
+            $table->string('nama_merek')->nullable();
             $table->string('kategori');
             $table->integer('jumlah_stok');
-            $table->string('satuan');
+            $table->string('satuan')->nullable();
+            $table->string('satuan_terkecil')->default('gram'); // Satuan acuan di database
+            $table->string('satuan_beli')->nullable();       // Contoh: 'Karung', 'Dus'
+            $table->integer('konversi_nilai')->default(1);
             $table->decimal('harga', 10, 2);
             $table->integer('stok_minimum');
             $table->string('metode_pembayaran')->nullable();
