@@ -4,52 +4,56 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Bahan;
+use App\Models\Satuan; // 1. IMPORT MODEL SATUAN
 use Carbon\Carbon;
 
 class BahanController extends Controller
 {
     public function index()
     {
-        $bahans = Bahan::all();
+        // Gunakan eager loading (with) agar query lebih ringan saat mengambil data relasi satuan
+        $bahans = Bahan::with(['satuanPembelian', 'satuanProduksi'])->get();
+        
+        // 2. AMBIL SEMUA DATA SATUAN UNTUK DROPDOWN MODAL
+        $daftarSatuan = Satuan::all(); 
+        
         $hariIni = Carbon::today();
         $hseminggu = Carbon::now()->addDays(7)->toDateString();
         $datajatuhtempo = Bahan::jatuhTempoKritis($hseminggu)->orderBy('tanggal_jatuh_tempo', 'asc')->get();
-        return view('bahan.index', compact('bahans','datajatuhtempo'));
+        
+        // Kirim $daftarSatuan ke view bahan.index
+        return view('bahan.index', compact('bahans', 'datajatuhtempo', 'daftarSatuan'));
     }
 
     public function store(Request $request)
     {
-        // 1. Validasi Input
+        // 3. SEUSAIKAN VALIDASI MENGGUNAKAN EXISTS DI TABEL SATUANS
         $request->validate([
-            'nama_bahan'        => 'required|string|max:255',
-            'satuan'            => 'required|string',          // Contoh: Dus, Karung
-            'satuan_terkecil'   => 'required|string',          // Contoh: pcs, gram
-            'konversi_nilai'    => 'required|numeric|min:1',   
-            'jumlah_stok'       => 'required|numeric|min:0',
-            'stok_minimum'      => 'required|numeric|min:0',
-            'harga'             => 'required|numeric|min:0',
-            'nama_merek'        => 'nullable|string',
-            'kategori'          => 'required|string',
-            'tanggal_expired'   => 'required|date',
-            'metode_pembayaran' => 'required|string',
-            'jenis_tempo'       => 'nullable|string',
+            'nama_bahan'          => 'required|string|max:255',
+            'satuan_pembelian_id' => 'required|exists:satuans,id', // Validasi ID satuan pembelian
+            'satuan_produksi_id'  => 'required|exists:satuans,id',  // Validasi ID satuan produksi/terkecil
+            'konversi_nilai'      => 'required|numeric|min:1',   
+            'jumlah_stok'         => 'required|numeric|min:0',
+            'stok_minimum'        => 'required|numeric|min:0',
+            'harga'               => 'required|numeric|min:0',
+            'nama_merek'          => 'nullable|string',
+            'kategori'            => 'required|string',
+            'tanggal_expired'     => 'required|date',
+            'metode_pembayaran'   => 'required|string',
+            'jenis_tempo'         => 'nullable|string',
             'tanggal_jatuh_tempo' => 'nullable|date',
         ]);
 
-        // 2. Ambil semua input untuk diolah
         $data = $request->all();
 
-        // Jika metode pembayaran cash, bersihkan field tempo
         if ($request->metode_pembayaran == 'cash') {
             $data['tanggal_jatuh_tempo'] = null;
             $data['jenis_tempo'] = null;
         }
 
-        // --- PROSES KONVERSI OTOMATIS SEBELUM SIMPAN ---
-        // Misal: Input 1 Karung dengan Nilai Konversi 25000 (gram) -> stok disimpan menjadi 25000
+        // Proses konversi otomatis sebelum simpan
         $data['jumlah_stok'] = $request->jumlah_stok * $request->konversi_nilai;
 
-        // 3. Simpan ke Database (CUKUP SATU KALI PANGGIL)
         Bahan::create($data);
 
         return redirect()->route('bahan.index')->with('success', 'Bahan berhasil ditambahkan dengan konversi satuan.');
@@ -58,24 +62,26 @@ class BahanController extends Controller
     public function edit($id)
     {
         $bahan = Bahan::findOrFail($id);
-        return view('bahan.edit', compact('bahan'));
+        $daftarSatuan = Satuan::all(); // Sediakan data satuan juga untuk halaman edit jika terpisah
+        return view('bahan.edit', compact('bahan', 'daftarSatuan'));
     }
 
     public function update(Request $request, $id)
     {
+        // 4. SESUAIKAN VALIDASI SAMA SEPERTI DI STORE
         $request->validate([
-            'nama_bahan'        => 'required',
-            'nama_merek'        => 'nullable|string|max:255',
-            'kategori'          => 'required',
-            'jumlah_stok'       => 'required|numeric', 
-            'satuan'            => 'nullable|string',
-            'satuan_terkecil'   => 'required',
-            'konversi_nilai'    => 'required|numeric',
-            'harga'             => 'required|numeric',
-            'tanggal_expired'   => 'required|date',
-            'stok_minimum'      => 'required|numeric',
-            'metode_pembayaran' => 'required',
-            'jenis_tempo'       => 'nullable|string',
+            'nama_bahan'          => 'required',
+            'nama_merek'          => 'nullable|string|max:255',
+            'kategori'            => 'required',
+            'jumlah_stok'         => 'required|numeric', 
+            'satuan_pembelian_id' => 'required|exists:satuans,id',
+            'satuan_produksi_id'  => 'required|exists:satuans,id',
+            'konversi_nilai'      => 'required|numeric',
+            'harga'               => 'required|numeric',
+            'tanggal_expired'     => 'required|date',
+            'stok_minimum'        => 'required|numeric',
+            'metode_pembayaran'   => 'required',
+            'jenis_tempo'         => 'nullable|string',
             'tanggal_jatuh_tempo' => 'nullable|date',
         ]);
         
@@ -86,7 +92,6 @@ class BahanController extends Controller
             $data['jenis_tempo'] = null;
         }
 
-        // Konversi otomatis saat update data bahan jika diperlukan
         $data['jumlah_stok'] = $request->jumlah_stok * $request->konversi_nilai;
 
         $bahan = Bahan::findOrFail($id);

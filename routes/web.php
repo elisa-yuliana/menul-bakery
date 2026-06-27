@@ -8,6 +8,8 @@ use App\Http\Controllers\BahanKeluarController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\SatuanController;
+
 
 // --- GUEST: Hanya bisa diakses jika BELUM login ---
 Route::middleware('guest')->group(function () {
@@ -53,6 +55,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/bahan-keluar', [BahanKeluarController::class,'index'])->name('bahan_keluar.index');
     Route::post('/bahan-keluar/store', [BahanKeluarController::class, 'store'])->name('bahan_keluar.store');
     Route::post('/bahan-keluar/produksi', [BahanKeluarController::class, 'prosesProduksi'])->name('bahan_keluar.produksi');
+    // Satuan
+    Route::resource('satuan', SatuanController::class, ['only' => ['index', 'store', 'update', 'destroy']]);
 
     // Route untuk fitur penjualan toko Semarang
     Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');

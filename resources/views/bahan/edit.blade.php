@@ -54,35 +54,35 @@
                     <label for="jumlah_stok" class="form-label">Stok Saat Ini (Dalam Satuan Terkecil)</label>
                     <div class="input-group">
                         <input type="number" class="form-control" id="jumlah_stok" name="jumlah_stok" value="{{ $bahan->jumlah_stok }}" required>
-                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuan_terkecil ?? 'gram' }}</span>
+                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</span>
                     </div>
                 </div>
 
                 <!-- 1. Edit Satuan Pembelian (Satuan Besar) -->
                 <div class="mb-3">
-                    <label for="satuan" class="form-label">Satuan Pembelian (Satuan Besar)</label>
-                    <select class="form-control" id="satuan" name="satuan" required>
-                        <option value="Karung" {{ $bahan->satuan == 'Karung' ? 'selected' : '' }}>Karung</option>
-                        <option value="pcs" {{ $bahan->satuan == 'pcs' ? 'selected' : '' }}>pcs</option>
-                        <option value="Sak" {{ $bahan->satuan == 'Sak' ? 'selected' : '' }}>Sak</option>
-                        <option value="Dus" {{ $bahan->satuan == 'Dus' ? 'selected' : '' }}>Dus</option>
-                        <option value="Bungkus" {{ $bahan->satuan == 'Bungkus' ? 'selected' : '' }}>Bungkus</option>
-                        <option value="kg" {{ $bahan->satuan == 'kg' ? 'selected' : '' }}>Kilogram (kg)</option>
-                        <option value="liter" {{ $bahan->satuan == 'liter' ? 'selected' : '' }}>Liter</option>
-                        <option value="Botol" {{ $bahan->satuan == 'Botol' ? 'selected' : '' }}>Botol</option>
-                        <option value="Pouch" {{ $bahan->satuan == 'Pouch' ? 'selected' : '' }}>Pouch</option>
-                    </select>
-                </div>
+                        <label class="form-label">Satuan Pembelian (Satuan Besar)</label>
+                        <select name="satuan_pembelian_id" class="form-select" required>
+    <option value="">-- Pilih Satuan Pembelian --</option>
+    @foreach($daftarSatuan as $satuan)
+        <option value="{{ $satuan->id }}" {{ $bahan->satuan_pembelian_id == $satuan->id ? 'selected' : '' }}>
+            {{ $satuan->nama_satuan }}
+        </option>
+    @endforeach
+</select>
+                    </div>
 
-                <!-- 2. TAMBAHAN: Edit Satuan Terkecil / Produksi -->
-                <div class="mb-3">
-                    <label for="satuan_terkecil" class="form-label">Satuan Produksi / Terkecil (Acuan Resep)</label>
-                    <select class="form-control" id="satuan_terkecil" name="satuan_terkecil" required>
-                        <option value="gram" {{ $bahan->satuan_terkecil == 'gram' ? 'selected' : '' }}>gram (g)</option>
-                        <option value="ml" {{ $bahan->satuan_terkecil == 'ml' ? 'selected' : '' }}>ml (mililiter)</option>
-                        <option value="pcs" {{ $bahan->satuan_terkecil == 'pcs' ? 'selected' : '' }}>pcs / lembar</option>
-                    </select>
-                </div>
+                    <!-- 2. Tambahan: Satuan Terkecil / Produksi -->
+                    <div class="mb-3">
+                        <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
+<select name="satuan_produksi_id" class="form-select" required>
+    <option value="">-- Pilih Satuan Produksi --</option>
+    @foreach($daftarSatuan as $satuan)
+        <option value="{{ $satuan->id }}" {{ $bahan->satuan_produksi_id == $satuan->id ? 'selected' : '' }}>
+            {{ $satuan->nama_satuan }}
+        </option>
+    @endforeach
+</select>                   
+ </div>
 
                 <!-- 3. TAMBAHAN: Edit Nilai Konversi -->
                 <div class="mb-3">
@@ -111,7 +111,7 @@
                     <label for="stok_minimum" class="form-label">Stok Minimum Warning (Dalam Satuan Terkecil)</label>
                     <div class="input-group">
                         <input type="number" class="form-control" id="stok_minimum" name="stok_minimum" value="{{ $bahan->stok_minimum }}" required>
-                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuan_terkecil ?? 'gram' }}</span>
+                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</span>
                     </div>
                 </div>
                 

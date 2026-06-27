@@ -78,6 +78,10 @@
                             <img src="{{ asset('img\icons\person-circle.svg') }}" class="me-2 icon-putih"> User Management
                         </a>
                     </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-white {{ request()->is('satuan') ? ' active' : '' }}" href="{{ route('satuan.index') }}">
+                            <img src="{{ asset('img/icons/box-seam-fill.svg') }}" class="me-2 icon-putih"> Satuan
+                        </a>
                     @endif
                     <li class="nav-item mb-2">
                         <!-- tombol modal logout  -->

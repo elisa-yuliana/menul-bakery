@@ -108,14 +108,14 @@
                     <div class="mb-3">
                         <label class="form-label">Cari Bahan</label>
                         <select id="selectBahanManual" name="bahan_id" class="form-select js-select2" style="width: 100%" required>
-                            <option value="">-- Ketik Nama Bahan --</option>
-                            @foreach($bahans as $bahan)
-                                <option value="{{ $bahan->id }}" 
-                                        data-satuan="{{ $bahan->satuan ?? 'pax' }}" 
-                                        data-satuan-terkecil="{{ $bahan->satuan_terkecil ?? 'gram' }}"
-                                        data-nilai-konversi="{{ $bahan->nilai_konversi ?? 1 }}">
-                                    {{ $bahan->nama_bahan }} (Sisa: {{ $bahan->jumlah_stok }} {{ $bahan->satuan_terkecil }})
-                                </option>
+                            <option value="">-- Pilih Bahan --</option>
+    @foreach($bahans as $bahan)
+        <option value="{{ $bahan->id }}" 
+                data-satuan="{{ $bahan->satuanPembelian->nama_satuan ?? 'Satuan' }}"
+                data-satuan-produksi="{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}"
+                data-nilai-konversi="{{ $bahan->konversi_nilai ?? 1 }}">
+            {{ $bahan->nama_bahan }} (Sisa: {{ $bahan->jumlah_stok }} {{ $bahan->satuanProduksi->nama_satuan ?? '' }})
+        </option>
                             @endforeach
                         </select>
                     </div>
@@ -125,9 +125,9 @@
                         <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
                         <div class="d-flex gap-3">
                             <div class="form-check">
-                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioTerkecil" value="terkecil" checked>
-                                <label class="form-check-label" for="radioTerkecil">
-                                    Satuan Terkecil (<span id="txtSatuanTerkecil">-</span>)
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="produksi" checked>
+                                <label class="form-check-label" for="radioProduksi">
+                                    Satuan Terkecil (<span id="txtSatuanProduksi">-</span>)
                                 </label>
                             </div>
                             <div class="form-check">
@@ -243,39 +243,39 @@
             }
 
             var satuanDasar = selectedOpt.data('satuan');
-            var satuanTerkecil = selectedOpt.data('satuan-terkecil');
+            var satuanProduksi = selectedOpt.data('satuan-produksi');
             var nilaiKonversi = selectedOpt.data('nilai-konversi');
 
             // Set teks pada label radio button
             $('#txtSatuanBiasa').text(satuanDasar);
-            $('#txtSatuanTerkecil').text(satuanTerkecil);
+            $('#txtSatuanProduksi').text(satuanProduksi);
             
             // Tampilkan container radio button
             $('#containerPilihanSatuan').removeClass('d-none');
 
             // Sinkronisasi teks dinamis di samping input angka
-            updateLabelDanPetunjuk(satuanDasar, satuanTerkecil, nilaiKonversi);
+            updateLabelDanPetunjuk(satuanDasar, satuanProduksi, nilaiKonversi);
         });
 
         // Deteksi perubahan pada pilihan radio button satuan
         $('.radio-satuan').on('change', function() {
             var selectedOpt = $('#selectBahanManual').find(':selected');
             var satuanDasar = selectedOpt.data('satuan');
-            var satuanTerkecil = selectedOpt.data('satuan-terkecil');
+            var satuanProduksi = selectedOpt.data('satuan-produksi');
             var nilaiKonversi = selectedOpt.data('nilai-konversi');
 
-            updateLabelDanPetunjuk(satuanDasar, satuanTerkecil, nilaiKonversi);
+            updateLabelDanPetunjuk(satuanDasar, satuanProduksi, nilaiKonversi);
         });
 
-        function updateLabelDanPetunjuk(dasar, terkecil, konversi) {
+        function updateLabelDanPetunjuk(dasar, produksi, konversi) {
             var jenisSatuanTerpilih = $('.radio-satuan:checked').val();
 
             if (jenisSatuanTerpilih === 'biasa') {
                 $('.label-satuan-statis').text(dasar);
-                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${terkecil}</b>.`);
+                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${produksi}</b>.`);
             } else {
-                $('.label-satuan-statis').text(terkecil);
-                $('.dynamic-hint').html(`💡 Input akan langsung dihitung berdasarkan takaran langsung unit <b>${terkecil}</b>.`);
+                $('.label-satuan-statis').text(produksi);
+                $('.dynamic-hint').html(`💡 Input akan langsung dihitung berdasarkan takaran langsung unit <b>${produksi}</b>.`);
             }
         }
     });

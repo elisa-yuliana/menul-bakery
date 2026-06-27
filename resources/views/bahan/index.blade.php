@@ -36,9 +36,10 @@
                         <th>Nama Merek</th>
                         <th>Kategori</th>
                         <th>Stok Saat Ini</th>
+                        <th>Stok Minimum</th>
+                        <th>Satuan</th>
                         <th>Harga Beli</th>
                         <th>Tanggal Expired</th>
-                        <th>Stok Minimum</th>
                         <th>Pembayaran</th>
                         <th>Jatuh Tempo</th>
                         <th>Aksi</th>
@@ -82,16 +83,17 @@
                             
                             <!-- Menampilkan Stok Utama dalam Satuan Terkecil (Database Real) -->
                             <td>
-                                {{ number_format($bahan->jumlah_stok, 0, ',', '.') }} {{ $bahan->satuan_terkecil }}
+                                {{ number_format($bahan->jumlah_stok, 0, ',', '.') }}
                             </td>
-                            
-                            <td>Rp {{ number_format($bahan->harga, 0, ',', '.') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($bahan->tanggal_expired)->format('d-m-Y') }}</td>
-                            
                             <!-- Menampilkan Stok Minimum dalam Satuan Terkecil -->
                             <td>
-                                {{ number_format($bahan->stok_minimum, 0, ',', '.') }} {{ $bahan->satuan_terkecil }}
+                                {{ number_format($bahan->stok_minimum, 0, ',', '.') }}
                             </td>
+                            <td>
+                                {{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}
+                            </td>
+                            <td>Rp {{ number_format($bahan->harga, 0, ',', '.') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($bahan->tanggal_expired)->format('d-m-Y') }}</td>
                             
                             <td>
                                 <span class="badge {{ $bahan->metode_pembayaran == 'tempo' ? 'bg-danger' : 'bg-success' }}">
@@ -164,7 +166,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Nama Merek</label>
-                        <input type="text" name="nama_merek" class="form-control" required>
+                        <input type="text" name="nama_merek" class="form-control" placeholder="optional">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Kategori</label>
@@ -188,28 +190,24 @@
                     <!-- 1. Satuan Beli (Satuan Besar) -->
                     <div class="mb-3">
                         <label class="form-label">Satuan Pembelian (Satuan Besar)</label>
-                        <select name="satuan" class="form-select">
-                            <option value="Karung">Karung</option>
-                            <option value ="pcs">pcs</option>
-                            <option value="Sak">Sak</option>
-                            <option value="Dus">Dus</option>
-                            <option value="Bungkus">Bungkus</option>
-                            <option value="kg">kg (kilogram)</option>
-                            <option value="liter">liter</option>
-                            <option value="Botol">Botol</option>
-                            <option value="Pouch">Pouch</option>
-                        </select>
+                        <select name="satuan_pembelian_id" class="form-select" required>
+    <option value="">-- Pilih Satuan Pembelian --</option>
+    @foreach($daftarSatuan as $satuan)
+        <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
+    @endforeach
+</select>
                     </div>
 
                     <!-- 2. Tambahan: Satuan Terkecil / Produksi -->
                     <div class="mb-3">
                         <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
-                        <select name="satuan_terkecil" class="form-select">
-                            <option value="gram">gram (g)</option>
-                            <option value="ml">ml (mililiter)</option>
-                            <option value="pcs">pcs / lembar</option>
-                        </select>
-                    </div>
+<select name="satuan_produksi_id" class="form-select" required>
+    <option value="">-- Pilih Satuan Produksi --</option>
+    @foreach($daftarSatuan as $satuan)
+        <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
+    @endforeach
+</select>                   
+ </div>
 
                     <!-- 3. Tambahan: Nilai Konversi Bertingkat -->
                     <div class="mb-3">

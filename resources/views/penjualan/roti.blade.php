@@ -183,9 +183,9 @@
                                         <td>
                                             <select name="bahan_id[]" class="form-control select-bahan" required>
                                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_terkecil -->
+                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_produksi -->
                                                     <option value="{{ $masterBahan->id }}" 
-                                                            data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}"
+                                                            data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}"
                                                             {{ $masterBahan->id == $bhn->id ? 'selected' : '' }}>
                                                         {{ $masterBahan->nama_bahan }}
                                                     </option>
@@ -195,8 +195,8 @@
                                         <td>
                                             <div class="input-group">
                                                 <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center font-weight-bold" value="{{ $bhn->pivot->jumlah_dibutuhkan }}" required min="0.001">
-                                                <!-- Mengubah label inisial dari data tersimpan menggunakan $bhn->satuan_terkecil -->
-                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">{{ $bhn->satuan_terkecil ?? 'gram' }}</span>
+                                                <!-- Mengubah label inisial dari data tersimpan menggunakan $bhn->satuan_produksi -->
+                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">{{ $bhn->satuanProduksi->nama_satuan ?? 'gram' }}</span>
                                             </div>
                                         </td>
                                         <td>
@@ -209,8 +209,8 @@
                                             <select name="bahan_id[]" class="form-control select-bahan" required>
                                                 <option value="" disabled selected>-- Pilih Bahan Baku --</option>
                                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_terkecil -->
-                                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
+                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_produksi -->
+                                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
                                                 @endforeach
                                             </select>
                                         </td>
@@ -292,10 +292,10 @@
             // Handler perubahan dropdown bahan untuk mengganti label teks satuan secara dinamis
             $(document).on('change', '.select-bahan', function() {
                 var opsiTerpilih = $(this).find(':selected');
-                var satuanTerkecil = opsiTerpilih.data('satuan') || 'gram';
+                var satuanProduksi = opsiTerpilih.data('satuan') || 'gram';
                 
                 // Cari elemen label satuan di dalam baris yang sama, lalu ubah teksnya
-                $(this).closest('tr').find('.satuan-label').text(satuanTerkecil);
+                $(this).closest('tr').find('.satuan-label').text(satuanProduksi);
             });
 
             // Tambah baris resep dinamis
@@ -310,7 +310,7 @@
                                 <option value="" disabled selected>-- Pilih Bahan Baku --</option>
                                 @foreach(\App\Models\Bahan::all() as $masterBahan)
                                     <!-- Mengubah data-satuan menjadi $masterBahan->satuan -->
-                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuan_terkecil ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
+                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
                                 @endforeach
                             </select>
                         </td>
