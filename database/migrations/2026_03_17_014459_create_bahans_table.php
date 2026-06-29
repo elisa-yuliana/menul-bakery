@@ -10,26 +10,23 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('bahans', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_bahan');
-            $table->date('tanggal_expired');
-            $table->string('nama_merek')->nullable();
-            $table->string('kategori');
-            $table->integer('jumlah_stok');
-            $table->string('satuan_pembelian_id')->nullable();
-            $table->string('satuan_produksi_id')->default('gram'); // Satuan acuan di database
-            $table->integer('konversi_nilai')->default(1);
-            $table->decimal('harga', 10, 2);
-            $table->integer('stok_minimum');
-            $table->string('metode_pembayaran')->nullable();
-            $table->string('jenis_tempo')->nullable();
-            $table->date('tanggal_jatuh_tempo')->nullable();
-            $table->timestamps();
-
-        });
-    }
+{
+    Schema::create('bahans', function (Blueprint $table) {
+        $table->id();
+        $table->string('nama_bahan');
+        $table->string('nama_merek')->nullable();
+        $table->string('kategori');
+        $table->integer('jumlah_stok')->default(0); // Tambahkan kembali dengan default 0
+        $table->integer('stok_minimum');
+        
+        // Fitur Satuan & Konversi bawaan projectmu
+        $table->string('satuan_pembelian_id')->nullable();
+        $table->string('satuan_produksi_id')->default('gram'); 
+        $table->integer('konversi_nilai')->default(1);
+        
+        $table->timestamps();
+    });
+}
 
     /**
      * Reverse the migrations.

@@ -3,7 +3,7 @@
 @section('content')
 <div class="card shadow">
     <div class="card-header text-primary d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Daftar Stok Bahan Roti</h5>
+        <h5 class="mb-0">Daftar Stok Bahan Roti (Gudang Utama)</h5>
         <div>
             <button type="button" class="btn btn-primary btn-sm fw-bold text-light" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 + Tambah Bahan
@@ -14,9 +14,7 @@
     <div class="search-container p-3">
         <div class="input-group">
             <input type="text" id="cariBahan" class="form-control" placeholder="Ketik nama bahan untuk mencari...">
-            <span class="input-group-text bg-primary text-white">
-                Cari
-            </span>
+            <span class="input-group-text bg-primary text-white">Cari</span>
         </div>
     </div>
 
@@ -28,128 +26,168 @@
 
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+            <table class="table table-bordered table-striped align-middle">
                 <thead class="table-dark">
                     <tr>
-                        <th>No</th>
+                        <th width="5%">No</th>
                         <th>Nama Bahan</th>
                         <th>Nama Merek</th>
                         <th>Kategori</th>
-                        <th>Stok Saat Ini</th>
+                        <th>Total Stok Saat Ini</th>
                         <th>Stok Minimum</th>
                         <th>Satuan</th>
-                        <th>Harga Beli</th>
-                        <th>Tanggal Expired</th>
-                        <th>Pembayaran</th>
-                        <th>Jatuh Tempo</th>
-                        <th>Aksi</th>
+                        <th width="25%" class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @php $No = 1; @endphp
+    @php $No = 1; @endphp
 
-                    @forelse($bahans as $bahan)
-                        @php
-                            $hariIni = \Carbon\Carbon::today();
-                            $tujuhHariLagi = \Carbon\Carbon::today()->addDays(7);
+    @forelse($bahans as $bahan)
+        @php
+            $infoMinim = ($bahan->jumlah_stok <= $bahan->stok_minimum);
+            $rowClass = $infoMinim ? 'table-danger' : '';
+        @endphp
 
-                            // 1. Cek Stok Minim
-                            $infoMinim = ($bahan->jumlah_stok <= $bahan->stok_minimum);
+        <tr class="{{ $rowClass }}">
+            <td>{{ $No++ }}</td>
+            <td>
+                <strong>{{ $bahan->nama_bahan }}</strong>
+            </td>
+            <td>{{ $bahan->nama_merek }}</td>
+            <td>{{ $bahan->kategori }}</td>
+            <td>
+                <span class="fw-bold">{{ number_format($bahan->jumlah_stok, 0, ',', '.') }}</span>
+            </td>
+            <td>{{ number_format($bahan->stok_minimum, 0, ',', '.') }}</td>
+            <td>{{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-info text-white fw-bold me-1" data-bs-toggle="modal" data-bs-target="#modalDetailBatch{{ $bahan->id }}">
+                    Detail
+                </button>
+                <a href="{{ route('bahan.edit', $bahan->id) }}" class="btn btn-sm btn-warning fw-bold">Edit</a>
+                <button type="button" class="btn btn-sm btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#modalHapus{{ $bahan->id }}">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="8" class="text-center text-muted py-3">Tidak ada data bahan.</td>
+        </tr>
+    @endforelse
+</tbody>
+</table> </div> </div> </div> @foreach($bahans as $bahan)
+    <div class="modal fade" id="modalDetailBatch{{ $bahan->id }}" tabindex="-1" aria-labelledby="modalDetailLabel{{ $bahan->id }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="modalDetailLabel{{ $bahan->id }}">📦 Detail Batch Stok: {{ $bahan->nama_bahan }} ({{ $bahan->nama_merek ?? '-' }})</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">Berikut rincian stok aktif yang diurutkan berdasarkan aturan <strong>FIFO (Mendekati Kedaluwarsa)</strong>:</p>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered table-hover text-center align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No. Batch</th>
+                                    <th>Stok Sisa</th>
+                                    <th>Harga Beli</th>
+                                    <th>Tanggal Expired</th>
+                                    <th>Pembayaran</th>
+                                    <th>Jatuh Tempo</th>
+                                    <th>Status FIFO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @php
+                                    $activeBatches = $bahan->batches->where('stok_sisa', '>', 0)->sortBy('tanggal_expired');
+                                    $loopIndex = 0;
+                                @endphp
 
-                            // 2. Logika Jatuh Tempo
-                            $isTelat = false;
-                            $isWarning = false; 
+                                @forelse($activeBatches as $batch)
+                                    @php
+                                        $hariIni = \Carbon\Carbon::today();
+                                        $tujuhHariLagi = \Carbon\Carbon::today()->addDays(7);
+                                        $isTelat = false;
 
-                            if ($bahan->metode_pembayaran == 'tempo' && $bahan->tanggal_jatuh_tempo) {
-                                $tglTempo = \Carbon\Carbon::parse($bahan->tanggal_jatuh_tempo)->startOfDay();
-                                $isTelat = $tglTempo->isPast() && !$tglTempo->isToday();
-                                $isWarning = $tglTempo->between($hariIni, $tujuhHariLagi);
-                            }
+                                        if ($batch->metode_pembayaran == 'tempo' && $batch->tanggal_jatuh_tempo) {
+                                            $tglTempo = \Carbon\Carbon::parse($batch->tanggal_jatuh_tempo)->startOfDay();
+                                            $isTelat = $tglTempo->isPast() && !$tglTempo->isToday();
+                                        }
+                                        
+                                        $loopIndex++;
+                                    @endphp
+                                    <tr class="{{ $isTelat ? 'table-warning' : '' }}">
+                                        <td><code class="text-dark fw-bold">{{ $batch->nomor_batch ?? 'BATCH-'.$batch->id }}</code></td>
+                                        <td class="fw-bold text-primary">{{ number_format($batch->stok_sisa, 0, ',', '.') }} {{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</td>
+                                        <td>Rp {{ number_format($batch->harga, 0, ',', '.') }}</td>
+                                        <td>{{ $batch->tanggal_expired ? \Carbon\Carbon::parse($batch->tanggal_expired)->format('d-m-Y') : '-' }}</td>
+                                        <td>
+                                            <span class="badge {{ $batch->metode_pembayaran == 'tempo' ? 'bg-danger' : 'bg-success' }}">
+                                                {{ ucfirst($batch->metode_pembayaran) }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if($isTelat)
+                                                <span class="text-danger fw-bold">{{ \Carbon\Carbon::parse($batch->tanggal_jatuh_tempo)->format('d-m-Y') }} (TELAT)</span>
+                                            @else
+                                                {{ $batch->tanggal_jatuh_tempo ? \Carbon\Carbon::parse($batch->tanggal_jatuh_tempo)->format('d-m-Y') : '-' }}
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($loopIndex === 1)
+                                                <span class="badge bg-warning text-dark">⚠️ Prioritas Utama</span>
+                                            @else
+                                                <span class="badge bg-light text-muted">Antrean {{ $loopIndex }}</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-2">Tidak ada batch aktif untuk bahan ini. Silakan lakukan transaksi Bahan Masuk.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                            // 3. Tentukan class baris
-                            $rowClass = '';
-                            if ($infoMinim) {
-                                $rowClass = 'table-danger'; 
-                            } elseif ($isWarning || $isTelat) {
-                                $rowClass = 'table-warning'; 
-                            }
-                        @endphp
-
-                        <tr class="{{ $rowClass }}">
-                            <td>{{ $No++ }}</td>
-                            <td>{{ $bahan->nama_bahan }}</td>
-                            <td>{{ $bahan->nama_merek }}</td>
-                            <td>{{ $bahan->kategori }}</td>
-                            
-                            <!-- Menampilkan Stok Utama dalam Satuan Terkecil (Database Real) -->
-                            <td>
-                                {{ number_format($bahan->jumlah_stok, 0, ',', '.') }}
-                            </td>
-                            <!-- Menampilkan Stok Minimum dalam Satuan Terkecil -->
-                            <td>
-                                {{ number_format($bahan->stok_minimum, 0, ',', '.') }}
-                            </td>
-                            <td>
-                                {{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}
-                            </td>
-                            <td>Rp {{ number_format($bahan->harga, 0, ',', '.') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($bahan->tanggal_expired)->format('d-m-Y') }}</td>
-                            
-                            <td>
-                                <span class="badge {{ $bahan->metode_pembayaran == 'tempo' ? 'bg-danger' : 'bg-success' }}">
-                                    {{ $bahan->metode_pembayaran }}
-                                </span>
-                            </td>
-                            <td>
-                                @if($isTelat)
-                                    <b class="text-danger">{{ \Carbon\Carbon::parse($bahan->tanggal_jatuh_tempo)->format('d-m-Y') }} (TELAT)</b>
-                                @else
-                                    {{ $bahan->tanggal_jatuh_tempo ? \Carbon\Carbon::parse($bahan->tanggal_jatuh_tempo)->format('d-m-Y') : '-' }}
-                                @endif
-                            </td>
-                            <td>
-                                <a href="{{ route('bahan.edit', $bahan->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalHapus{{ $bahan->id }}">
-                                    Hapus
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Modal Hapus -->
-                        <div class="modal fade" id="modalHapus{{ $bahan->id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header bg-danger text-white">
-                                        <h5 class="modal-title">Konfirmasi Hapus</h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body text-center">
-                                        <p>Apakah Anda yakin ingin menghapus bahan <strong>{{ $bahan->nama_bahan }}</strong>?</p>
-                                        <p class="text-muted small">Tindakan ini tidak dapat dibatalkan dan akan menghapus histori terkait bahan ini.</p>
-                                    </div>
-                                    <div class="modal-footer justify-content-center">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                        <form action="{{ route('bahan.destroy', $bahan->id) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-success">Ya, Hapus Data</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <tr>
-                            <td colspan="11" class="text-center">Tidak ada data bahan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
+    <div class="modal fade" id="modalHapus{{ $bahan->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Konfirmasi Hapus Master Bahan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p>Apakah Anda yakin ingin menghapus master bahan <strong>{{ $bahan->nama_bahan }}</strong>?</p>
+                    <p class="text-danger small font-weight-bold">Peringatan: Menghapus data induk akan menghapus semua antrean transaksi batch masuk/keluar terkait bahan ini secara permanen.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <form action="{{ route('bahan.destroy', $bahan->id) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger">Ya, Hapus Semua</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endforeach
             </table>
         </div>
     </div> 
 </div>
 
-<!-- Modal Tambah Bahan Baru -->
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-labelledby="modalTambahLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -183,37 +221,34 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Jumlah Stok (Berdasarkan Satuan Pembelian)</label>
+                        <label class="form-label">Jumlah Stok Awal (Satuan Pembelian)</label>
                         <input type="number" name="jumlah_stok" class="form-control" value="0" min="0" required>
                     </div>
 
-                    <!-- 1. Satuan Beli (Satuan Besar) -->
                     <div class="mb-3">
                         <label class="form-label">Satuan Pembelian (Satuan Besar)</label>
                         <select name="satuan_pembelian_id" class="form-select" required>
-    <option value="">-- Pilih Satuan Pembelian --</option>
-    @foreach($daftarSatuan as $satuan)
-        <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
-    @endforeach
-</select>
+                            <option value="">-- Pilih Satuan Pembelian --</option>
+                            @foreach($daftarSatuan as $satuan)
+                                <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <!-- 2. Tambahan: Satuan Terkecil / Produksi -->
                     <div class="mb-3">
                         <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
-<select name="satuan_produksi_id" class="form-select" required>
-    <option value="">-- Pilih Satuan Produksi --</option>
-    @foreach($daftarSatuan as $satuan)
-        <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
-    @endforeach
-</select>                   
- </div>
+                        <select name="satuan_produksi_id" class="form-select" required>
+                            <option value="">-- Pilih Satuan Produksi --</option>
+                            @foreach($daftarSatuan as $satuan)
+                                <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
+                            @endforeach
+                        </select>                   
+                    </div>
 
-                    <!-- 3. Tambahan: Nilai Konversi Bertingkat -->
                     <div class="mb-3">
                         <label class="form-label">Konversi nilai (1 Satuan Besar = Berapa Satuan Terkecil?)</label>
                         <input type="number" name="konversi_nilai" class="form-control" placeholder="Contoh: Jika 1 Karung isi 25 kg, ketik 25000" min="1" required>
-                        <small class="text-muted">Isi angka 1 jika satuan beli dan satuan produksinya sama (misal: beli bungkus, pakai bungkus).</small>
+                        <small class="text-muted">Isi angka 1 jika satuan beli dan produksinya sama.</small>
                     </div>
 
                     <div class="mb-3">
@@ -228,20 +263,21 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Stok Minimum Warning (Gunakan Satuan Terkecil/Gram)</label>
-                        <input type="number" name="stok_minimum" class="form-control" value="0" placeholder="Contoh: ketik 1000 untuk batas aman 1 kg" required>
+                        <label class="form-label">Stok Minimum Warning (Gunakan Satuan Terkecil)</label>
+                        <input type="number" name="stok_minimum" class="form-control" value="0" required>
                     </div>
                     
                     <div class="mb-3">
                         <label class="form-label">Metode Pembayaran</label>
-                        <select name="metode_pembayaran" class="form-select" onchange="toggleJatuhTempo(this.value)" required>
+                        <select name="metode_pembayaran" class="form-select" required>
                             <option value="cash">Cash</option>
                             <option value="tempo">Tempo</option>
                         </select>
                     </div>
-                    <div class="mb-3">
+
+                    <div class="mb-3" id="group_jatuh_tempo" style="display: none;">
                         <label class="form-label">Jatuh Tempo</label>
-                        <input type="date" name="tanggal_jatuh_tempo" class="form-control">
+                        <input type="date" name="tanggal_jatuh_tempo" id="tanggal_jatuh_tempo" class="form-control">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -258,6 +294,7 @@
 <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/format-rupiah.js') }}"></script>
 <script src="{{ asset('js/search-bahan.js') }}"></script>
+<script src="{{ asset('js/bahan.js') }}"></script> 
 <script>
     // Pastikan fungsi toggle jatuh tempo tetap berjalan aman
     function toggleJatuhTempo(val) {

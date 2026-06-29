@@ -21,12 +21,10 @@
                     Semua Data
                 </button>
 
-                <!-- Tombol Input Manual -->
                 <button type="button" class="btn btn-light border-dark btn-sm fw-bold text-dark" data-bs-toggle="modal" data-bs-target="#modalKeluar">
                     Input Bahan Keluar
                 </button>
 
-                <!-- TOMBOL INTEGRASI OTOMATIS BARU -->
                 <button type="button" class="btn btn-primary btn-sm fw-bold text-white ms-1" data-bs-toggle="modal" data-bs-target="#modalProduksi">
                     ⚡ Catat Produksi Roti
                 </button>
@@ -65,25 +63,25 @@
                     <tr>
                         <td>{{ $index + 1 }}</td>
                         <td>{{ \Carbon\Carbon::parse($d->tanggal_keluar)->format('d-m-Y') }}</td>
-                        <td>{{ $d->bahan->nama_bahan }}</td>
+                        <td><strong>{{ $d->bahan->nama_bahan }}</strong></td>
                         
                         <td>
-                            {{ $d->stok_awal }} 
-                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
+                            {{ number_format($d->stok_awal, 0, ',', '.') }} 
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
                         </td>
                         <td>
-                            {{ $d->jumlah_keluar }}
-                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
+                            <span class="text-danger fw-bold">-{{ number_format($d->jumlah_keluar, 0, ',', '.') }}</span>
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
                         </td>
                         <td>
-                            {{ $d->stok_sekarang }}
-                            {{ $d->bahan->satuan_terkecil == 'gram' ? 'g' : $d->bahan->satuan_terkecil }}
+                            <span class="text-primary fw-bold">{{ number_format($d->stok_sekarang, 0, ',', '.') }}</span>
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
                         </td>
                         <td class="text-muted small">{{ $d->keterangan ?? '-' }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="text-center">Tidak ada data bahan keluar.</td>
+                        <td colspan="7" class="text-center text-muted py-3">Tidak ada data bahan keluar.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -92,9 +90,6 @@
     </div>
 </div>
 
-<!-- ========================================================= -->
-<!--          MODAL 1: INPUT MANUAL BAHAN KELUAR               -->
-<!-- ========================================================= -->
 <div class="modal fade" id="modalKeluar" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -109,18 +104,17 @@
                         <label class="form-label">Cari Bahan</label>
                         <select id="selectBahanManual" name="bahan_id" class="form-select js-select2" style="width: 100%" required>
                             <option value="">-- Pilih Bahan --</option>
-    @foreach($bahans as $bahan)
-        <option value="{{ $bahan->id }}" 
-                data-satuan="{{ $bahan->satuanPembelian->nama_satuan ?? 'Satuan' }}"
-                data-satuan-produksi="{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}"
-                data-nilai-konversi="{{ $bahan->konversi_nilai ?? 1 }}">
-            {{ $bahan->nama_bahan }} (Sisa: {{ $bahan->jumlah_stok }} {{ $bahan->satuanProduksi->nama_satuan ?? '' }})
-        </option>
+                            @foreach($bahans as $bahan)
+                                <option value="{{ $bahan->id }}" 
+                                        data-satuan="{{ $bahan->satuanPembelian->nama_satuan ?? 'Satuan' }}"
+                                        data-satuan-produksi="{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}"
+                                        data-nilai-konversi="{{ $bahan->konversi_nilai ?? 1 }}">
+                                    {{ $bahan->nama_bahan }} (Sisa: {{ number_format($bahan->jumlah_stok, 0, ',', '.') }} {{ $bahan->satuanProduksi->nama_satuan ?? '' }})
+                                </option>
                             @endforeach
                         </select>
                     </div>
 
-                    <!-- PILIHAN JENIS SATUAN YANG INGIN DIGUNAKAN -->
                     <div class="mb-3 d-none" id="containerPilihanSatuan">
                         <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
                         <div class="d-flex gap-3">
@@ -133,7 +127,7 @@
                             <div class="form-check">
                                 <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioBiasa" value="biasa">
                                 <label class="form-check-label" for="radioBiasa">
-                                    Satuan (<span id="txtSatuanBiasa">-</span>)
+                                    Satuan Besar (<span id="txtSatuanBiasa">-</span>)
                                 </label>
                             </div>
                         </div>
@@ -149,12 +143,12 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Tanggal</label>
+                        <label class="form-label">Tanggal Pengeluaran</label>
                         <input type="date" name="tanggal_keluar" class="form-control" value="{{ date('Y-m-d') }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Keterangan / Alasan (Opsional)</label>
-                        <input type="text" name="keterangan" class="form-control" placeholder="Contoh: Bahan dibuang karena expired">
+                        <input type="text" name="keterangan" class="form-control" placeholder="Contoh: Bahan dibuang karena rusak/expired">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -166,9 +160,6 @@
     </div>
 </div>
 
-<!-- ========================================================= -->
-<!--          MODAL 2: CATAT PRODUKSI ROTI (OTOMATIS)          -->
-<!-- ========================================================= -->
 <div class="modal fade" id="modalProduksi" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -187,24 +178,24 @@
                                 <option value="{{ $roti->id }}">{{ $roti->nama_roti }}</option>
                             @endforeach
                         </select>
-                        <small class="text-muted">Sistem akan menghitung penggunaan bahan baku berdasarkan rumus resep.</small>
+                        <small class="text-muted">Sistem akan otomatis menghitung penggunaan bahan baku berdasarkan rumus resep varian ini.</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label font-weight-bold">Jumlah Roti yang Diproduksi (pcs)</label>
                         <input type="number" name="jumlah_produksi" class="form-control" placeholder="Masukkan total pcs, contoh: 60" min="1" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label font-weight-bold">Tanggal Produksi / Pengeluaran</label>
+                        <label class="form-label font-weight-bold">Tanggal Produksi</label>
                         <input type="date" name="tanggal_keluar" class="form-control" value="{{ date('Y-m-d') }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label font-weight-bold">Keterangan / Catatan (Opsional)</label>
-                        <input type="text" name="keterangan" class="form-control" placeholder="Masukkan keterangan atau catatan (opsional)">
+                        <input type="text" name="keterangan" class="form-control" placeholder="Contoh: Produksi rutin pesanan pagi">
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Proses & Potong Stok</button>
+                    <button type="submit" class="btn btn-primary">Proses & Potong Stok (FIFO)</button>
                 </div>
             </form>
         </div>
@@ -213,22 +204,22 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/jquery.min.js') }}"></script>
+<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/select2.min.js') }}"></script>
 <script>
     $(document).ready(function() {
         // Init Select2 Manual
         $('.js-select2').select2({
             dropdownParent: $('#modalKeluar'),
-            placeholder: "Pilih Bahan",
+            placeholder: "-- Pilih Bahan --",
             allowClear: true
         });
 
         // Init Select2 Produksi
         $('.js-select2-produksi').select2({
             dropdownParent: $('#modalProduksi'),
-            placeholder: "Cari Varian Roti",
+            placeholder: "-- Cari Varian Roti --",
             allowClear: true
         });
 
@@ -274,6 +265,7 @@
                 $('.label-satuan-statis').text(dasar);
                 $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${produksi}</b>.`);
             } else {
+                // PERBAIKAN: Memastikan sinkronisasi text menggunakan variabel 'produksi'
                 $('.label-satuan-statis').text(produksi);
                 $('.dynamic-hint').html(`💡 Input akan langsung dihitung berdasarkan takaran langsung unit <b>${produksi}</b>.`);
             }

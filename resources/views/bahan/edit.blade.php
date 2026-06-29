@@ -4,7 +4,7 @@
 <main class="col-md-15 ms-sm-auto px-md-4 py-4">
     <div class="card shadow">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Edit Bahan</h5>
+            <h5 class="mb-0">Edit Identitas Master Bahan</h5>
         </div>
         <div class="card-body">
             @if ($errors->any())
@@ -28,7 +28,7 @@
                 
                 <div class="mb-3">
                     <label for="nama_merek" class="form-label">Nama Merek</label>
-                    <input type="text" class="form-control" id="nama_merek" name="nama_merek" value="{{ $bahan->nama_merek }}" required>
+                    <input type="text" class="form-control" id="nama_merek" name="nama_merek" value="{{ $bahan->nama_merek }}">
                 </div>
                 
                 <div class="mb-3">
@@ -45,87 +45,53 @@
                     </select>
                 </div>
 
-                <!-- INFO PENTING DI ATAS INPUT STOK -->
-                <div class="alert alert-info py-2 mb-3 small">
-                    <i class="bi bi-info-circle"></i> Catatan: Pengeditan nilai <strong>Stok Saat Ini</strong> dan <strong>Stok Minimum</strong> di bawah langsung menggunakan nilai <strong>Satuan Terkecil/Produksi</strong> yang tersimpan di sistem.
+                <div class="alert alert-warning py-2 mb-3 small">
+                    <i class="bi bi-exclamation-triangle"></i> Kuantitas <strong>Total Stok Saat Ini</strong> hanya dapat berubah otomatis secara akurat melalui alur mutasi menu <strong>Bahan Masuk</strong> dan <strong>Bahan Keluar</strong> demi menjaga integritas antrean FIFO.
                 </div>
 
                 <div class="mb-3">
-                    <label for="jumlah_stok" class="form-label">Stok Saat Ini (Dalam Satuan Terkecil)</label>
+                    <label class="form-label text-muted">Total Stok Saat Ini (Akumulasi Semua Batch)</label>
                     <div class="input-group">
-                        <input type="number" class="form-control" id="jumlah_stok" name="jumlah_stok" value="{{ $bahan->jumlah_stok }}" required>
-                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</span>
+                        <input type="text" class="form-control bg-light" value="{{ number_format($bahan->jumlah_stok, 0, ',', '.') }}" disabled>
+                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
                     </div>
                 </div>
 
-                <!-- 1. Edit Satuan Pembelian (Satuan Besar) -->
                 <div class="mb-3">
-                        <label class="form-label">Satuan Pembelian (Satuan Besar)</label>
-                        <select name="satuan_pembelian_id" class="form-select" required>
-    <option value="">-- Pilih Satuan Pembelian --</option>
-    @foreach($daftarSatuan as $satuan)
-        <option value="{{ $satuan->id }}" {{ $bahan->satuan_pembelian_id == $satuan->id ? 'selected' : '' }}>
-            {{ $satuan->nama_satuan }}
-        </option>
-    @endforeach
-</select>
-                    </div>
+                    <label class="form-label">Satuan Pembelian (Satuan Besar)</label>
+                    <select name="satuan_pembelian_id" class="form-select" required>
+                        <option value="">-- Pilih Satuan Pembelian --</option>
+                        @foreach($daftarSatuan as $satuan)
+                            <option value="{{ $satuan->id }}" {{ $bahan->satuan_pembelian_id == $satuan->id ? 'selected' : '' }}>
+                                {{ $satuan->nama_satuan }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                    <!-- 2. Tambahan: Satuan Terkecil / Produksi -->
-                    <div class="mb-3">
-                        <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
-<select name="satuan_produksi_id" class="form-select" required>
-    <option value="">-- Pilih Satuan Produksi --</option>
-    @foreach($daftarSatuan as $satuan)
-        <option value="{{ $satuan->id }}" {{ $bahan->satuan_produksi_id == $satuan->id ? 'selected' : '' }}>
-            {{ $satuan->nama_satuan }}
-        </option>
-    @endforeach
-</select>                   
- </div>
+                <div class="mb-3">
+                    <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
+                    <select name="satuan_produksi_id" class="form-select" required>
+                        <option value="">-- Pilih Satuan Produksi --</option>
+                        @foreach($daftarSatuan as $satuan)
+                            <option value="{{ $satuan->id }}" {{ $bahan->satuan_produksi_id == $satuan->id ? 'selected' : '' }}>
+                                {{ $satuan->nama_satuan }}
+                            </option>
+                        @endforeach
+                    </select>                    
+                </div>
 
-                <!-- 3. TAMBAHAN: Edit Nilai Konversi -->
                 <div class="mb-3">
                     <label for="konversi_nilai" class="form-label">Nilai Konversi (1 Satuan Besar = Berapa Satuan Terkecil?)</label>
                     <input type="number" class="form-control" id="konversi_nilai" name="konversi_nilai" value="{{ $bahan->konversi_nilai ?? 1 }}" min="1" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="harga" class="form-label">Harga Beli Per Satuan Besar</label>
-                    <div class="input-group">
-                        <span class="input-group-text">Rp</span>
-                        <input type="text" class="form-control input-harga" 
-                               id="harga_display" 
-                               data-target="harga" 
-                               value="{{ number_format($bahan->harga, 0, ',', '.') }}">
-                        <input type="hidden" name="harga" id="harga" value="{{ $bahan->harga }}">
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label for="tanggal_expired" class="form-label">Tanggal Expired</label>
-                    <input type="date" class="form-control" id="tanggal_expired" name="tanggal_expired" value="{{ $bahan->tanggal_expired ? \Carbon\Carbon::parse($bahan->tanggal_expired)->format('Y-m-d') : '' }}">
-                </div>
-                
-                <div class="mb-3">
                     <label for="stok_minimum" class="form-label">Stok Minimum Warning (Dalam Satuan Terkecil)</label>
                     <div class="input-group">
                         <input type="number" class="form-control" id="stok_minimum" name="stok_minimum" value="{{ $bahan->stok_minimum }}" required>
-                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'gram' }}</span>
+                        <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
                     </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
-                    <select class="form-control" id="metode_pembayaran" name="metode_pembayaran" onchange="toggleJatuhTempo(this.value)" required>
-                        <option value="cash" {{ $bahan->metode_pembayaran == 'cash' ? 'selected' : '' }}>Cash</option>
-                        <option value="tempo" {{ $bahan->metode_pembayaran == 'tempo' ? 'selected' : '' }}>Tempo</option>
-                    </select>
-                </div>
-                
-                <div class="mb-3">
-                    <label for="tanggal_jatuh_tempo" class="form-label">Jatuh Tempo</label>
-                    <input type="date" class="form-control" id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" value="{{ $bahan->tanggal_jatuh_tempo ? \Carbon\Carbon::parse($bahan->tanggal_jatuh_tempo)->format('Y-m-d') : '' }}">
                 </div>
                 
                 <div class="mt-4">

@@ -53,31 +53,28 @@
     <tr>
         <td>{{ $index + 1 }}</td>
         <td>{{ \Carbon\Carbon::parse($d->tanggal_masuk)->format('d-m-Y') }}</td>
-        <td>{{ $d->bahan->nama_bahan }}</td>
+        <td><strong>{{ $d->bahan->nama_bahan }}</strong></td>
         
-        <!-- 1. Perbaikan Stok Awal: Langsung mengambil data historis stok_awal -->
         <td>
-            {{ $d->stok_awal }}
-            {{ $d->bahan->satuan_produksi == 'gram' ? 'g' : $d->bahan->satuan_produksi_id }}
+            {{ number_format($d->stok_awal, 0, ',', '.') }}
+            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
         </td>
 
-        <!-- 2. Perbaikan Jumlah Stok Tambah: Menggunakan properti jumlah_masuk asli -->
         <td>
-            {{ $d->jumlah_masuk }} 
-            {{ $d->bahan->satuan_produksi == 'gram' ? 'g' : $d->bahan->satuan_produksi_id }}
+            {{ number_format($d->jumlah_masuk, 0, ',', '.') }} 
+            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
         </td>
 
-        <!-- 3. Perbaikan Jumlah Total: Menggunakan data historis stok_sekarang -->
         <td>
-            {{ $d->stok_sekarang }} 
-            {{ $d->bahan->satuan_produksi == 'gram' ? 'g' : $d->bahan->satuan_produksi_id }}
+            <span class="fw-bold text-primary">{{ number_format($d->stok_sekarang, 0, ',', '.') }}</span> 
+            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
         </td>
         
         <td>{{ \Carbon\Carbon::parse($d->tanggal_expired)->format('d-m-Y') }}</td>
     </tr>
     @empty
     <tr>
-        <td colspan="7" class="text-center">Tidak ada data bahan masuk.</td>
+        <td colspan="7" class="text-center text-muted py-3">Tidak ada data bahan masuk.</td>
     </tr>
     @endforelse
 </tbody>
@@ -86,9 +83,6 @@
     </div>
 </div>
                 
-<!-- ========================================================= -->
-<!--          MODAL INPUT BAHAN MASUK                           -->
-<!-- ========================================================= -->
 <div class="modal fade" id="modalTambahBahan" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -103,38 +97,35 @@
                         <label class="form-label">Cari Bahan</label>
                         <select id="selectBahanMasuk" name="bahan_id" class="form-select js-select2" style="width: 100%" required>
                             <option value="">-- Pilih Bahan --</option>
-    @foreach($bahans as $b)
-        <option value="{{ $b->id }}" 
-                data-satuan="{{ $b->satuanPembelian->nama_satuan ?? 'Satuan' }}"
-                data-satuan-produksi="{{ $b->satuanProduksi->nama_satuan ?? 'pcs' }}"
-                data-nilai-konversi="{{ $b->konversi_nilai ?? 1 }}">
-            {{ $b->nama_bahan }} (Sisa: {{ $b->jumlah_stok }} {{ $b->satuanProduksi->nama_satuan ?? '' }})
-        </option>
+                            @foreach($bahans as $b)
+                                <option value="{{ $b->id }}" 
+                                        data-satuan="{{ $b->satuanPembelian->nama_satuan ?? 'Satuan' }}"
+                                        data-satuan-produksi="{{ $b->satuanProduksi->nama_satuan ?? 'pcs' }}"
+                                        data-nilai-konversi="{{ $b->konversi_nilai ?? 1 }}">
+                                    {{ $b->nama_bahan }} (Sisa: {{ number_format($b->jumlah_stok, 0, ',', '.') }} {{ $b->satuanProduksi->nama_satuan ?? '' }})
+                                </option>
                             @endforeach
                         </select>
                     </div>
 
-                   <!-- PILIHAN ACUAN SATUAN INPUT -->
-<div class="mb-3 d-none" id="containerPilihanSatuan">
-    <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
-    <div class="d-flex gap-3">
-        <!-- Opsi 1: Satuan Terkecil -->
-        <div class="form-check">
-            <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="produksi">
-            <label class="form-check-label" for="radioProduksi">
-                Satuan Produksi (<span id="txtSatuanProduksi">-</span>)
-            </label>
-        </div>
-        <!-- Opsi 2: Satuan Utama / Ganti value ke "satuan" -->
-        <div class="form-check">
-            <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioSatuanUtama" value="satuan" checked>
-            <label class="form-check-label" for="radioSatuanUtama">
-                Satuan (<span id="txtSatuanBiasa">-</span>)
-            </label>
-        </div>
-    </div>
-    <small class="text-muted d-block mt-1 dynamic-hint"></small>
-</div>
+                    <div class="mb-3 d-none" id="containerPilihanSatuan">
+                        <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioSatuanUtama" value="satuan" checked>
+                                <label class="form-check-label" for="radioSatuanUtama">
+                                    Satuan Besar (<span id="txtSatuanBiasa">-</span>)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="terkecil">
+                                <label class="form-check-label" for="radioProduksi">
+                                    Satuan Terkecil (<span id="txtSatuanProduksi">-</span>)
+                                </label>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-1 dynamic-hint"></small>
+                    </div>
 
                     <div class="mb-3">
                         <label class="form-label">Jumlah Masuk</label>
@@ -145,14 +136,42 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Tanggal</label>
-                        <input type="date" name="tanggal_masuk" class="form-control" value="{{ date('Y-m-d') }}" required>
+                        <label class="form-label">Harga Beli Total Nota (Rp)</label>
+                        <input type="number" name="harga" class="form-control" placeholder="Rp 0" min="0" required>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Tanggal Expired</label>
-                        <input type="date" name="tanggal_expired" class="form-control" value="{{ date('Y-m-d', strtotime('+3 months')) }}" required>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal Masuk</label>
+                            <input type="date" name="tanggal_masuk" class="form-control" value="{{ date('Y-m-d') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal Expired</label>
+                            <input type="date" name="tanggal_expired" class="form-control" value="{{ date('Y-m-d', strtotime('+3 months')) }}" required>
+                        </div>
                     </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">Metode Pembayaran</label>
+                        <select name="metode_pembayaran" id="metodePembayaran" class="form-select" onchange="toggleJatuhTempoModal(this.value)" required>
+                            <option value="cash">Cash / Tunai</option>
+                            <option value="tempo">Tempo / Kredit</option>
+                        </select>
+                    </div>
+
+                    <div id="kolomTempo" class="d-none border p-3 rounded bg-light">
+                        <div class="mb-3">
+                            <label class="form-label small font-weight-bold">Jenis / Keterangan Tempo</label>
+                            <input type="text" name="jenis_tempo" class="form-control" placeholder="Misal: Nota Toko, Supplier Tepung">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small font-weight-bold text-danger">Tanggal Jatuh Tempo</label>
+                            <input type="date" name="tanggal_jatuh_tempo" id="inputJatuhTempo" class="form-control">
+                        </div>
+                    </div>
+
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
@@ -165,16 +184,28 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/format-rupiah.js') }}"></script>
 <script src="{{ asset('js/jquery.min.js') }}"></script>
+<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/select2.min.js') }}"></script>
 <script>
+    function toggleJatuhTempoModal(val) {
+        const kolomTempo = document.getElementById('kolomTempo');
+        const inputJatuhTempo = document.getElementById('inputJatuhTempo');
+        if (val === 'tempo') {
+            kolomTempo.classList.remove('d-none');
+            inputJatuhTempo.required = true;
+        } else {
+            kolomTempo.classList.add('d-none');
+            inputJatuhTempo.required = false;
+            inputJatuhTempo.value = '';
+        }
+    }
+
     $(document).ready(function() {
         // Init Select2
         $('.js-select2').select2({
             dropdownParent: $('#modalTambahBahan'),
-            placeholder: "Pilih Bahan",
+            placeholder: "-- Pilih Bahan --",
             allowClear: true
         });
 
@@ -214,16 +245,17 @@
         });
 
         function updateLabelDanPetunjuk(dasar, produksi, konversi) {
-    var jenisSatuanTerpilih = $('.radio-satuan:checked').val();
+            var jenisSatuanTerpilih = $('.radio-satuan:checked').val();
 
-    if (jenisSatuanTerpilih === 'satuan') { // <-- Diubah dari 'biasa' menjadi 'satuan'
-        $('.label-satuan-statis').text(dasar);
-        $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan menambah stok sebanyak <b>${konversi} ${produksi}</b>.`);
-    } else {
-        $('.label-satuan-statis').text(terkecil);
-        $('.dynamic-hint').html(`💡 Input akan langsung masuk dan dihitung dalam unit <b>${produksi}</b>.`);
-    }
-}
+            if (jenisSatuanTerpilih === 'satuan') {
+                $('.label-satuan-statis').text(dasar);
+                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan menambah stok sebanyak <b>${konversi} ${produksi}</b>.`);
+            } else {
+                // PERBAIKAN: Diubah dari 'terkecil' menjadi 'produksi' agar tidak undefined
+                $('.label-satuan-statis').text(produksi);
+                $('.dynamic-hint').html(`💡 Input akan langsung masuk dan dihitung dalam unit <b>${produksi}</b>.`);
+            }
+        }
     });
 </script>
 @endpush

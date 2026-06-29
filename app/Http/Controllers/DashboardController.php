@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Bahan;
 use App\Models\BahanMasuk;
 use App\Models\BahanKeluar;
+use App\Models\BahanBatch; // 1. IMPORT MODEL BATCH BARU
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -20,7 +21,12 @@ class DashboardController extends Controller
         $hariIni = Carbon::today();
         $hseminggu = Carbon::now()->addDays(7)->toDateString();
         
-        $datajatuhtempo = Bahan::jatuhTempoKritis($hseminggu)->orderBy('tanggal_jatuh_tempo', 'asc')->get();
+        // 2. AMBIL DATA JATUH TEMPO DARI MODEL BATCH (Sertakan eager loading ke data induk bahans)
+        $datajatuhtempo = BahanBatch::with('bahan')
+                                    ->jatuhTempoKritis($hseminggu)
+                                    ->orderBy('tanggal_jatuh_tempo', 'asc')
+                                    ->get();
+
         $stoklimit = Bahan::whereColumn('jumlah_stok', '<=', 'stok_minimum')->get();
         
         $bahanMasuk = BahanMasuk::whereDate('tanggal_masuk', $hariIni)
@@ -31,7 +37,7 @@ class DashboardController extends Controller
             ->distinct('bahan_id')
             ->count('bahan_id');
             
-    // GRAFIK ROTI TERLARIS
+        // GRAFIK ROTI TERLARIS
         if ($request->has('bulan_grafik')) {
             $bulanDipilih = sprintf('%02d', $request->get('bulan_grafik'));
         } else {
@@ -78,14 +84,18 @@ class DashboardController extends Controller
             'user'         
         ));
     }
+
+    // 3. SESUAIKAN FUNGSI PELUNASAN AGAR MENGUBAH BARIS DATA BATCH YANG DIMAKSUD
     public function tandaiLunas($id)
     {
-        $bahan = Bahan::findOrFail($id);
+        // Cari datanya di tabel bahan_batches menggunakan ID batch terkait
+        $batch = BahanBatch::findOrFail($id);
 
-        $bahan->metode_pembayaran = 'cash';
-        $bahan->tanggal_jatuh_tempo = null;
-        $bahan->save();
+        $batch->metode_pembayaran = 'cash';
+        $batch->tanggal_jatuh_tempo = null;
+        $batch->jenis_tempo = null;
+        $batch->save();
         
-        return redirect()->back()->with('success','Tagihan bahan berhasil dilunasi');
+        return redirect()->back()->with('success', 'Tagihan nota batch ' . $batch->nomor_batch . ' berhasil dilunasi!');
     }
 }

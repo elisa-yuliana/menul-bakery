@@ -105,58 +105,59 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @forelse($datajatuhtempo as $item)
-                                    <tr style="font-size: 0.9rem;">
-                                        <td class="ps-3 align-middle">{{ $item->nama_bahan }}</td>
-                                        <td class="text-center align-middle">
-                                            @php
-                                                $tglTempo = \Carbon\Carbon::parse($item->tanggal_jatuh_tempo);
-                                                $isTelat = $tglTempo->isPast() && !$tglTempo->isToday();
-                                            @endphp
-                                            
-                                            <span class="badge {{ $isTelat ? 'bg-danger' : 'bg-warning text-dark' }}">
-                                                {{ $tglTempo->format('d-m-Y') }}
-                                                @if($isTelat)
-                                                    <strong>(TELAT)</strong>
-                                                @endif
-                                            </span>
-                                        </td>
-                                        <td class="text-center">
-                                            <form action="{{ route('bahan.lunas', $item->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                                <button type="button" class="btn btn-success btn-sm p-0 px-2" data-bs-toggle="modal" data-bs-target="#modalLunas{{ $item->id }}">
-                                                    <img src="{{ ('img\icons\check-lg.svg') }}" class=" align-items-center icon-putih">
-                                                </button>
-                                            </form>
-                                        </td>
-                                        <div class="modal fade" id="modalLunas{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Konfirmasi Pelunasan</h5>
-                                                        <button type="button" class="btn-close btn-close-dark" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                    </div>
-                                                    <div class="modal-body text-center">
-                                                        <p>Apakah Anda yakin ingin menandai <strong>{{ $item->nama_bahan }}</strong> sebagai lunas?</p>
-                                                        <p class="text-muted small">Status pembayaran akan berubah menjadi cash.</p>
-                                                    </div>
-                                                    <div class="modal-footer justify-content-center">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                        <form action="{{ route('bahan.lunas', $item->id) }}" method="POST">
-                                                            @csrf
-                                                            <button type="submit" class="btn btn-success">Ya, Tandai Lunas</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </tr>
-                                    @empty
-                                    <tr>
-                                        <td colspan="3" class="text-center text-muted py-3">Tidak ada notifikasi terbaru</td>
-                                    </tr>
-                                    @endforelse
-                                </tbody>
+    @forelse($datajatuhtempo as $item)
+    <tr style="font-size: 0.9rem;">
+        <td class="ps-3 align-middle">
+            {{ $item->bahan->nama_bahan }} 
+            <small class="text-muted d-block" style="font-size: 0.75rem;">Batch: {{ $item->nomor_batch }}</small>
+        </td>
+        <td class="text-center align-middle">
+            @php
+                $tglTempo = \Carbon\Carbon::parse($item->tanggal_jatuh_tempo);
+                $isTelat = $tglTempo->isPast() && !$tglTempo->isToday();
+            @endphp
+            
+            <span class="badge {{ $isTelat ? 'bg-danger' : 'bg-warning text-dark' }}">
+                {{ $tglTempo->format('d-m-Y') }}
+                @if($isTelat)
+                    <strong>(TELAT)</strong>
+                @endif
+            </span>
+        </td>
+        <td class="text-center align-middle">
+            <button type="button" class="btn btn-success btn-sm p-0 px-2" data-bs-toggle="modal" data-bs-target="#modalLunas{{ $item->id }}">
+                <img src="{{ asset('img/icons/check-lg.svg') }}" class="align-items-center icon-putih" alt="Check">
+            </button>
+        </td>
+    </tr>
+
+    <div class="modal fade" id="modalLunas{{ $item->id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi Pelunasan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ route('bahan.lunas', $item->id) }}" method="POST">
+                    @csrf
+                    <div class="modal-body text-center">
+                        <p>Apakah Anda yakin ingin menandai bahan <strong>{{ $item->bahan->nama_bahan }}</strong> pada nomor batch <strong>{{ $item->nomor_batch }}</strong> sebagai lunas?</p>
+                        <p class="text-muted small mb-0">Status pembayaran batch ini akan diperbarui menjadi cash secara permanen.</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success">Ya, Tandai Lunas</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @empty
+    <tr>
+        <td colspan="3" class="text-center text-muted py-3">Tidak ada notifikasi terbaru</td>
+    </tr>
+    @endforelse
+</tbody>
                             </table>
                         </div>
                     </div>
