@@ -7,18 +7,17 @@
 
         <div class="header-actions d-flex align-items-center py-1 mt-2">
             <form action="{{ route('bahan_keluar.index') }}" method="GET" class="filter-form">
-                <label class="text-dark">Dari:</label>
-                <input type="date" name="start_date" value="{{ $start_date ?? '' }}" class="input-date border-dark">
-                <label class="text-dark">Sampai:</label>
-                <input type="date" name="end_date" value="{{ $end_date ?? '' }}" class="input-date border-dark">
-                <button type="submit" class="btn btn-light border-dark btn-sm fw-bold text-dark">Filter</button>
+               <label class="m-0 small text-muted fw-bold">Pilih Bulan:</label>
+                <select name="bulan" class="form-select form-select-sm" style="width: 160px;" onchange="this.form.submit()">
+                    @for ($m = 1; $m <= 12; $m++)
+                        <option value="{{ $m }}" {{ isset($bulan_terpilih) && $bulan_terpilih == $m ? 'selected' : '' }}>
+                            {{ \Carbon\Carbon::create()->month($m)->isoFormat('MMMM') }}
+                        </option>
+                    @endfor
+                </select>
 
                 <button type="submit" name="today" value="true" class="btn btn-light border-dark btn-sm fw-bold text-dark">
                     Hari ini
-                </button>
-
-                <button type="submit" name="all" value="true" class="btn btn-light border-dark btn-sm fw-bold text-dark">
-                    Semua Data
                 </button>
 
                 <button type="button" class="btn btn-light border-dark btn-sm fw-bold text-dark" data-bs-toggle="modal" data-bs-target="#modalKeluar">
@@ -26,7 +25,7 @@
                 </button>
 
                 <button type="button" class="btn btn-primary btn-sm fw-bold text-white ms-1" data-bs-toggle="modal" data-bs-target="#modalProduksi">
-                    ⚡ Catat Produksi Roti
+                    Catat Produksi Roti
                 </button>
             </form>
         </div>
@@ -119,15 +118,15 @@
                         <label class="form-label font-weight-bold text-secondary small">PILIH ACUAN SATUAN INPUT</label>
                         <div class="d-flex gap-3">
                             <div class="form-check">
-                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="produksi" checked>
-                                <label class="form-check-label" for="radioProduksi">
-                                    Satuan Terkecil (<span id="txtSatuanProduksi">-</span>)
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioBiasa" value="biasa">
+                                <label class="form-check-label" for="radioBiasa">
+                                    Satuan Beli (<span id="txtSatuanBiasa">-</span>)
                                 </label>
                             </div>
                             <div class="form-check">
-                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioBiasa" value="biasa">
-                                <label class="form-check-label" for="radioBiasa">
-                                    Satuan Besar (<span id="txtSatuanBiasa">-</span>)
+                                <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="produksi" checked>
+                                <label class="form-check-label" for="radioProduksi">
+                                    Satuan Produksi (<span id="txtSatuanProduksi">-</span>)
                                 </label>
                             </div>
                         </div>
@@ -164,7 +163,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title text-white">⚡ Catat Produksi Roti</h5>
+                <h5 class="modal-title text-white"> Catat Produksi Roti</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form action="{{ route('bahan_keluar.produksi') }}" method="POST">
@@ -263,11 +262,11 @@
 
             if (jenisSatuanTerpilih === 'biasa') {
                 $('.label-satuan-statis').text(dasar);
-                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${produksi}</b>.`);
+                $('.dynamic-hint').html(` Input 1 <b>${dasar}</b> otomatis akan memotong stok sebanyak <b>${konversi} ${produksi}</b>.`);
             } else {
                 // PERBAIKAN: Memastikan sinkronisasi text menggunakan variabel 'produksi'
                 $('.label-satuan-statis').text(produksi);
-                $('.dynamic-hint').html(`💡 Input akan langsung dihitung berdasarkan takaran langsung unit <b>${produksi}</b>.`);
+                $('.dynamic-hint').html(` Input akan langsung dihitung berdasarkan takaran langsung unit <b>${produksi}</b>.`);
             }
         }
     });

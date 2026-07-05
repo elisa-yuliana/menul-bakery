@@ -7,18 +7,17 @@
 
         <div class="header-actions d-flex align-items-center py-1 mt-2">
             <form action="{{ route('bahan_masuk.index') }}" method="GET" class="filter-form">
-                <label class="text-dark">Dari:</label>
-                <input type="date" name="start_date" value="{{ $start_date ?? '' }}" class="input-date border-dark">
-                <label class="text-dark">Sampai:</label>
-                <input type="date" name="end_date" value="{{ $end_date ?? '' }}" class="input-date border-dark">
-                <button type="submit" class="btn btn-light border-dark btn-sm fw-bold text-dark">Filter</button>
+               <label class="m-0 small text-muted fw-bold">Pilih Bulan:</label>
+                <select name="bulan" class="form-select form-select-sm" style="width: 160px;" onchange="this.form.submit()">
+                    @for ($m = 1; $m <= 12; $m++)
+                        <option value="{{ $m }}" {{ isset($bulan_terpilih) && $bulan_terpilih == $m ? 'selected' : '' }}>
+                            {{ \Carbon\Carbon::create()->month($m)->isoFormat('MMMM') }}
+                        </option>
+                    @endfor
+                </select>
 
                 <button type="submit" name="today" value="true" class="btn btn-light border-dark btn-sm fw-bold text-dark">
                     Hari ini
-                </button>
-
-                <button type="submit" name="all" value="true" class="btn btn-light border-dark btn-sm fw-bold text-dark">
-                    Semua Data
                 </button>
 
                 <button type="button" class="btn btn-light border-dark btn-sm fw-bold text-dark" data-bs-toggle="modal" data-bs-target="#modalTambahBahan">
@@ -45,40 +44,51 @@
                         <th>Jumlah Stok Awal</th>
                         <th>Jumlah Stok Tambah</th>
                         <th>Jumlah Total</th>
+                        <th>HPP</th>
                         <th>Tanggal Expired</th>
                     </tr>
                 </thead>
                <tbody>
-    @forelse($data as $index => $d)
-    <tr>
-        <td>{{ $index + 1 }}</td>
-        <td>{{ \Carbon\Carbon::parse($d->tanggal_masuk)->format('d-m-Y') }}</td>
-        <td><strong>{{ $d->bahan->nama_bahan }}</strong></td>
-        
-        <td>
-            {{ number_format($d->stok_awal, 0, ',', '.') }}
-            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
-        </td>
+                    @forelse($data as $index => $d)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ \Carbon\Carbon::parse($d->tanggal_masuk)->format('d-m-Y') }}</td>
+                        <td><strong>{{ $d->bahan->nama_bahan }}</strong></td>
+                        
+                        <td>
+                            {{ number_format($d->stok_awal, 0, ',', '.') }}
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
+                        </td>
 
-        <td>
-            {{ number_format($d->jumlah_masuk, 0, ',', '.') }} 
-            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
-        </td>
+                        <td>
+                            <span class="text-success fw-bold">+{{ number_format($d->jumlah_masuk, 0, ',', '.') }}</span>
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
+                        </td>
 
-        <td>
-            <span class="fw-bold text-primary">{{ number_format($d->stok_sekarang, 0, ',', '.') }}</span> 
-            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
-        </td>
-        
-        <td>{{ \Carbon\Carbon::parse($d->tanggal_expired)->format('d-m-Y') }}</td>
-    </tr>
-    @empty
-    <tr>
-        <td colspan="7" class="text-center text-muted py-3">Tidak ada data bahan masuk.</td>
-    </tr>
-    @endforelse
-</tbody>
+                        <td>
+                            <span class="fw-bold text-primary">{{ number_format($d->stok_sekarang, 0, ',', '.') }}</span> 
+                            <span class="text-muted small">{{ $d->bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>
+                        </td>
+                        <td class=" fw-bold text-primary">
+                            Rp {{ number_format($d->harga ?? 0, 0, ',', '.') }}
+                        </td>
+                        <td>{{ \Carbon\Carbon::parse($d->tanggal_expired)->format('d-m-Y') }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-3">Tidak ada data bahan masuk.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
             </table>
+            <tfoot class="table-light fw-bold">
+                <tr>
+                    <td colspan="6" class="text-end py-3 fs-6">Total Belanja (Bulan Ini):</td>
+                    <td class="text-end text-danger py-3 fs-5">
+                        Rp {{ number_format($harga, 0, ',', '.') }}
+                    </td>
+                </tr>
+            </tfoot>
         </div>
     </div>
 </div>
@@ -114,13 +124,13 @@
                             <div class="form-check">
                                 <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioSatuanUtama" value="satuan" checked>
                                 <label class="form-check-label" for="radioSatuanUtama">
-                                    Satuan Besar (<span id="txtSatuanBiasa">-</span>)
+                                    Satuan Beli (<span id="txtSatuanBiasa">-</span>)
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input radio-satuan" type="radio" name="jenis_satuan" id="radioProduksi" value="terkecil">
                                 <label class="form-check-label" for="radioProduksi">
-                                    Satuan Terkecil (<span id="txtSatuanProduksi">-</span>)
+                                    Satuan Produksi (<span id="txtSatuanProduksi">-</span>)
                                 </label>
                             </div>
                         </div>
@@ -136,8 +146,9 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Harga Beli Total Nota (Rp)</label>
-                        <input type="number" name="harga" class="form-control" placeholder="Rp 0" min="0" required>
+                        <label class="form-label">Harga Beli (Rp)</label>
+                        <input type="text" class="form-control input-harga" id="harga_display" data-target="harga" value="{{ old('harga', 0) }}">
+                        <input type="hidden" name="harga" id="harga" value="{{ old('harga', 0) }}">
                     </div>
 
                     <div class="row mb-3">
@@ -186,6 +197,7 @@
 @push('scripts')
 <script src="{{ asset('js/jquery.min.js') }}"></script>
 <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/format-rupiah.js') }}"></script>
 <script src="{{ asset('js/select2.min.js') }}"></script>
 <script>
     function toggleJatuhTempoModal(val) {
@@ -249,11 +261,11 @@
 
             if (jenisSatuanTerpilih === 'satuan') {
                 $('.label-satuan-statis').text(dasar);
-                $('.dynamic-hint').html(`💡 Input 1 <b>${dasar}</b> otomatis akan menambah stok sebanyak <b>${konversi} ${produksi}</b>.`);
+                $('.dynamic-hint').html(` Input 1 <b>${dasar}</b> otomatis akan menambah stok sebanyak <b>${konversi} ${produksi}</b>.`);
             } else {
                 // PERBAIKAN: Diubah dari 'terkecil' menjadi 'produksi' agar tidak undefined
                 $('.label-satuan-statis').text(produksi);
-                $('.dynamic-hint').html(`💡 Input akan langsung masuk dan dihitung dalam unit <b>${produksi}</b>.`);
+                $('.dynamic-hint').html(` Input akan langsung masuk dan dihitung dalam unit <b>${produksi}</b>.`);
             }
         }
     });

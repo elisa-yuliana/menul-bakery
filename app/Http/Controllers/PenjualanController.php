@@ -100,7 +100,7 @@ class PenjualanController extends Controller
     {
         $request->validate([
             'nama_roti' => 'required|string|max:255',
-            'harga_jual' => 'required|integer|min:0',
+            'harga_jual' => 'nullable|string|max:255',
             'kategori' => 'nullable|string|max:255',
         ]);
 
@@ -113,7 +113,7 @@ class PenjualanController extends Controller
     {
         $request->validate([
             'nama_roti' => 'required',
-            'harga_jual' => 'required|integer|min:0',
+            'harga_jual' => 'nullable|string|max:255',
             'kategori' => 'nullable|string|max:255',
         ]);
 

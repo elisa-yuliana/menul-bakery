@@ -12,38 +12,58 @@ use Illuminate\Support\Facades\DB; // Digunakan untuk menjaga keamanan database 
 class BahanMasukController extends Controller
 {
     public function index(Request $request)
-    {
-        $bahans = Bahan::all(); 
-        $query = BahanMasuk::with('bahan');
-        $start_date = $request->start_date;
-        $end_date = $request->end_date;
+{
+    $bahans = Bahan::all(); 
+    $query = BahanMasuk::with('bahan');
+    
+    // Ambil tahun aktif saat ini
+    $tahunAktif = Carbon::now()->year;
 
-        // Tombol semua data
-        if ($request->has('all') && $request->all == 'true') {
-            $start_date = null;
-            $end_date = null;
-        }
-        // Tombol hari ini
-        elseif ($request->has('today')) {
-            $today = date('Y-m-d');
-            $query->whereDate('tanggal_masuk', $today);
-            $start_date = $today;
-            $end_date = $today;
-        } 
-        // Tombol filter rentang tanggal
-        elseif ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tanggal_masuk', [$start_date, $end_date]);
-        }
-        else {
-            $query->whereDate('tanggal_masuk', Carbon::today());
-            $start_date = Carbon::today()->toDateString();
-            $end_date = Carbon::today()->toDateString();
-        }
+    // 1. Ambil bulan terpilih (Default ke bulan berjalan sekarang)
+    $bulan_terpilih = $request->get('bulan', Carbon::now()->month);
 
-        $data = $query->latest()->get();
-
-        return view('bahan_masuk.index', compact('data', 'bahans', 'start_date', 'end_date'));
+    // Tombol semua data
+    if ($request->has('all') && $request->all == 'true') {
+        $bulan_terpilih = null;
     }
+    // 🌟 PASTIKAN 'today' berada di atas filter utama agar tidak tertimpa request bulan otomatis
+    elseif ($request->has('today')) {
+        $query->whereDate('tanggal_masuk', Carbon::today());
+        $bulan_terpilih = Carbon::now()->month; 
+    } 
+    // Filter Utama: Otomatis berjalan saat dropdown berubah
+    else {
+        $query->whereMonth('tanggal_masuk', $bulan_terpilih)
+            ->whereYear('tanggal_masuk', $tahunAktif);
+    }
+
+    $data = $query->oldest()->get();
+
+    // 2. Ambil nominal harga untuk masing-masing baris berdasarkan kecocokan data batch
+    foreach ($data as $bm) {
+        $batchTerkait = BahanBatch::where('bahan_id', $bm->bahan_id)
+            ->whereDate('created_at', $bm->tanggal_masuk)
+            ->latest('id')
+            ->first();
+
+        // Menyimpan ke properti $bm->harga seperti kodemu sebelumnya
+        $bm->harga = $batchTerkait ? $batchTerkait->harga : 0;
+    }
+
+    // 3. 🌟 SINKRONISASI TOTAL BELANJA DI BAWAH TABEL
+    // Total belanja otomatis mengikuti filter bulan yang sedang aktif dibuka user
+    if ($bulan_terpilih == null) {
+        $harga = BahanBatch::sum('harga'); // Total seluruh masa jika klik 'Semua Data'
+    } else {
+        $harga = BahanBatch::whereMonth('created_at', $bulan_terpilih)
+            ->whereYear('created_at', $tahunAktif)
+            ->sum('harga'); 
+        // Jika dropdown di posisi bulan berjalan, nilainya otomatis Rp 74.000 (Sama dengan Dashboard!)
+    }
+
+    // Kirim variabel baru $bulan_terpilih ke View Blade menggantikan start_date & end_date
+    return view('bahan_masuk.index', compact('data', 'bahans', 'bulan_terpilih', 'harga'));
+}
 
     public function store(Request $request)
     {

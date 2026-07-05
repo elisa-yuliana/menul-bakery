@@ -18,72 +18,78 @@ class BahanKeluarController extends Controller
         $rotis = Roti::all(); 
         
         $query = BahanKeluar::with('bahan');
-        $start_date = $request->start_date;
-        $end_date = $request->end_date;
+        // Ambil tahun aktif saat ini
+        $tahunAktif = Carbon::now()->year;
+
+       // 1. Ambil bulan terpilih (Default ke bulan berjalan sekarang)
+        $bulan_terpilih = $request->get('bulan', Carbon::now()->month);
 
         // Tombol semua data
         if ($request->has('all') && $request->all == 'true') {
-            $start_date = null;
-            $end_date = null;
+            $bulan_terpilih = null;
         }
-        // Tombol 'Hari ini'
+        //  filter hari ini
         elseif ($request->has('today')) {
-            $today = date('Y-m-d');
-            $query->whereDate('tanggal_keluar', $today);
-            $start_date = $today;
-            $end_date = $today;
-        } 
-        // Tombol filter rentang tanggal 
-        elseif ($request->filled('start_date') && $request->filled('end_date')) {
-            $query->whereBetween('tanggal_keluar', [$start_date, $end_date]);
-        }
-        else {
             $query->whereDate('tanggal_keluar', Carbon::today());
-            $start_date = Carbon::today()->toDateString();
-            $end_date = Carbon::today()->toDateString();
+            $bulan_terpilih = Carbon::now()->month; 
+        } 
+        // Filter Utama: Otomatis berjalan saat dropdown berubah
+        else {
+            $query->whereMonth('tanggal_keluar', $bulan_terpilih)
+                ->whereYear('tanggal_keluar', $tahunAktif);
         }
-        
-        // Mempertahankan urutan data terlama ke terbaru (Oldest) sesuai aturan audit
-        $data = $query->oldest('tanggal_keluar')->get();
 
-        return view('bahan_keluar.index', compact('data', 'bahans', 'rotis', 'start_date', 'end_date'));
+        $data = $query->oldest()->get();
+
+            return view('bahan_keluar.index', compact('data', 'bahans', 'rotis', 'bulan_terpilih'));
     }
 
     /**
-     * CATAT MANUAL: Mengeluarkan bahan baku satu per satu dengan FIFO
+     * CATAT MANUAL: Mengeluarkan bahan baku satu per satu dengan FIFO + Konversi Satuan
      */
     public function store(Request $request)
     {
         $request->validate([
-            'bahan_id' => 'required|exists:bahans,id',
-            'jumlah_keluar' => 'required|numeric|min:1', 
+            'bahan_id'       => 'required|exists:bahans,id',
+            'jenis_satuan'   => 'required|in:produksi,biasa', 
+            'jumlah_keluar'  => 'required|numeric|min:0.01', 
             'tanggal_keluar' => 'required|date',
+            'keterangan'     => 'nullable|string|max:255',
         ]);
 
         $bahan = Bahan::findOrFail($request->bahan_id);
         $stokAwal = $bahan->jumlah_stok; 
-        $jumlahKeluar = $request->jumlah_keluar; 
         
-        if ($stokAwal < $jumlahKeluar) {
-            return redirect()->back()->with('error', "Stok tidak mencukupi! Stok {$bahan->nama_bahan} saat ini hanya {$stokAwal} gram.");
+        $jumlahInput = (float) $request->jumlah_keluar;
+        $jumlahKeluarFinal = $jumlahInput; 
+
+        // 1. LOGIKA KONVERSI: Jika memilih satuan besar ('biasa'), kalikan input dengan nilai konversinya
+        if ($request->jenis_satuan === 'biasa') {
+            $nilaiKonversi = (float) ($bahan->konversi_nilai ?? 1);
+            $jumlahKeluarFinal = $jumlahInput * $nilaiKonversi;
+        }
+        
+        // Cek kecukupan stok menggunakan nilai final yang sudah dikonversi ke satuan terkecil (gram)
+        if ($stokAwal < $jumlahKeluarFinal) {
+            return redirect()->back()->withInput()->with('error', "Stok tidak mencukupi! Stok {$bahan->nama_bahan} saat ini hanya {$stokAwal} " . ($bahan->satuanProduksi->nama_satuan ?? 'gram') . ".");
         }
 
         // Jalankan DB Transaction agar jika terjadi error di tengah jalan, database otomatis membatalkan seluruh proses
         DB::beginTransaction();
         try {
-            // 2. EKSEKUSI PEMOTONGAN BATCH SESUAI ANTRIAN FIFO
-            $this->potongStokSesuaiFIFO($bahan->id, $jumlahKeluar);
+            // 2. EKSEKUSI PEMOTONGAN BATCH SESUAI ANTRIAN FIFO (Menggunakan jumlah dalam satuan terkecil)
+            $this->potongStokSesuaiFIFO($bahan->id, $jumlahKeluarFinal);
 
-            $stokSekarang = $stokAwal - $jumlahKeluar;
+            $stokSekarang = $stokAwal - $jumlahKeluarFinal;
 
             // Simpan track record data transaksi bahan keluar
             BahanKeluar::create([
-                'bahan_id' => $request->bahan_id,
-                'stok_awal' => $stokAwal,  
-                'jumlah_keluar' => $jumlahKeluar,
-                'stok_sekarang' => $stokSekarang,
+                'bahan_id'       => $request->bahan_id,
+                'stok_awal'      => $stokAwal,  
+                'jumlah_keluar'  => $jumlahKeluarFinal, // Disimpan dalam takaran terkecil agar seragam di database
+                'stok_sekarang'  => $stokSekarang,
                 'tanggal_keluar' => $request->tanggal_keluar,
-                'keterangan' => $request->keterangan ?? 'Pengeluaran manual (FIFO)',
+                'keterangan'     => $request->keterangan ?? 'Pengeluaran manual (FIFO)',
             ]);
 
             // Update master data stok di tabel 'bahans'
@@ -91,11 +97,11 @@ class BahanKeluarController extends Controller
             $bahan->save();
 
             DB::commit();
-            return redirect()->back()->with('success', 'Data bahan keluar (FIFO) berhasil disimpan!');
+            return redirect()->back()->with('success', 'Data bahan keluar berhasil disimpan!');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
         }
     }
 

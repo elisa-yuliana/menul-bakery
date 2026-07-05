@@ -34,6 +34,12 @@ class BahanMasuk extends Model
     /**
      * Relasi Kebalikan (Inverse Relationship) ke Model Bahan
      */
+    public function batches()
+    {
+        // Kita hubungkan data berdasarkan kolom 'bahan_id' yang sama-sama dimiliki kedua tabel
+        return $this->hasMany(BahanBatch::class, 'bahan_id', 'bahan_id','harga');
+    }
+
     public function bahan()
     {
         return $this->belongsTo(Bahan::class, 'bahan_id');

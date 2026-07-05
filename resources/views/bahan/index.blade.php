@@ -3,7 +3,7 @@
 @section('content')
 <div class="card shadow">
     <div class="card-header text-primary d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Daftar Stok Bahan Roti (Gudang Utama)</h5>
+        <h5 class="mb-0">Daftar Stok Bahan Roti</h5>
         <div>
             <button type="button" class="btn btn-primary btn-sm fw-bold text-light" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 + Tambah Bahan
@@ -29,14 +29,14 @@
             <table class="table table-bordered table-striped align-middle">
                 <thead class="table-dark">
                     <tr>
-                        <th width="5%">No</th>
+                        <th>No</th>
                         <th>Nama Bahan</th>
                         <th>Nama Merek</th>
                         <th>Kategori</th>
                         <th>Total Stok Saat Ini</th>
                         <th>Stok Minimum</th>
                         <th>Satuan</th>
-                        <th width="25%" class="text-center">Aksi</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,23 +81,23 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title" id="modalDetailLabel{{ $bahan->id }}">📦 Detail Batch Stok: {{ $bahan->nama_bahan }} ({{ $bahan->nama_merek ?? '-' }})</h5>
+                    <h5 class="modal-title" id="modalDetailLabel{{ $bahan->id }}"> Detail Batch Stok: {{ $bahan->nama_bahan }} ({{ $bahan->nama_merek ?? '-' }})</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="small text-muted">Berikut rincian stok aktif yang diurutkan berdasarkan aturan <strong>FIFO (Mendekati Kedaluwarsa)</strong>:</p>
+                    <p class="small text-muted">Berikut rincian stok aktif yang diurutkan berdasarkan <strong>Masa Kedaluwarsa</strong>:</p>
                     
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered table-hover text-center align-middle">
                             <thead class="table-light">
                                 <tr>
-                                    <th>No. Batch</th>
-                                    <th>Stok Sisa</th>
+                                    <th>No.Batch</th>
+                                    <th>Jumlah</th>
                                     <th>Harga Beli</th>
                                     <th>Tanggal Expired</th>
                                     <th>Pembayaran</th>
                                     <th>Jatuh Tempo</th>
-                                    <th>Status FIFO</th>
+                                    <th>Status Bahan</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -138,7 +138,7 @@
                                         </td>
                                         <td>
                                             @if($loopIndex === 1)
-                                                <span class="badge bg-warning text-dark">⚠️ Prioritas Utama</span>
+                                                <span class="badge bg-warning text-dark">Prioritas Utama</span>
                                             @else
                                                 <span class="badge bg-light text-muted">Antrean {{ $loopIndex }}</span>
                                             @endif
@@ -164,11 +164,11 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title">Konfirmasi Hapus Master Bahan</h5>
+                    <h5 class="modal-title">Konfirmasi Hapus Data Bahan</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-center">
-                    <p>Apakah Anda yakin ingin menghapus master bahan <strong>{{ $bahan->nama_bahan }}</strong>?</p>
+                    <p>Apakah Anda yakin ingin menghapus data bahan <strong>{{ $bahan->nama_bahan }}</strong>?</p>
                     <p class="text-danger small font-weight-bold">Peringatan: Menghapus data induk akan menghapus semua antrean transaksi batch masuk/keluar terkait bahan ini secara permanen.</p>
                 </div>
                 <div class="modal-footer justify-content-center">
@@ -183,10 +183,7 @@
         </div>
     </div>
 @endforeach
-            </table>
-        </div>
-    </div> 
-</div>
+            
 
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-labelledby="modalTambahLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -221,7 +218,7 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Jumlah Stok Awal (Satuan Pembelian)</label>
+                        <label class="form-label">Jumlah Stok Pembelian</label>
                         <input type="number" name="jumlah_stok" class="form-control" value="0" min="0" required>
                     </div>
 
@@ -236,7 +233,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
+                        <label class="form-label">Satuan Produksi / kecil (Acuan Resep Dapur)</label>
                         <select name="satuan_produksi_id" class="form-select" required>
                             <option value="">-- Pilih Satuan Produksi --</option>
                             @foreach($daftarSatuan as $satuan)
@@ -246,13 +243,13 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Konversi nilai (1 Satuan Besar = Berapa Satuan Terkecil?)</label>
+                        <label class="form-label">Konversi nilai (1 Satuan Besar = Berapa Satuan kecil?)</label>
                         <input type="number" name="konversi_nilai" class="form-control" placeholder="Contoh: Jika 1 Karung isi 25 kg, ketik 25000" min="1" required>
                         <small class="text-muted">Isi angka 1 jika satuan beli dan produksinya sama.</small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Harga Beli Per Satuan Besar</label>
+                        <label class="form-label">Harga Beli (RP)</label>
                         <input type="text" class="form-control input-harga" id="harga_display" data-target="harga" value="{{ old('harga', 0) }}">
                         <input type="hidden" name="harga" id="harga" value="{{ old('harga', 0) }}">
                     </div>
@@ -263,21 +260,27 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Stok Minimum Warning (Gunakan Satuan Terkecil)</label>
+                        <label class="form-label">Stok Minimum Warning (Gunakan Satuan kecil)</label>
                         <input type="number" name="stok_minimum" class="form-control" value="0" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Metode Pembayaran</label>
-                        <select name="metode_pembayaran" class="form-select" required>
-                            <option value="cash">Cash</option>
-                            <option value="tempo">Tempo</option>
+                        <label class="form-label font-weight-bold">Metode Pembayaran</label>
+                        <select name="metode_pembayaran" id="metodePembayaran" class="form-select" onchange="toggleJatuhTempoModal(this.value)" required>
+                            <option value="cash">Cash / Tunai</option>
+                            <option value="tempo">Tempo / Kredit</option>
                         </select>
                     </div>
 
-                    <div class="mb-3" id="group_jatuh_tempo" style="display: none;">
-                        <label class="form-label">Jatuh Tempo</label>
-                        <input type="date" name="tanggal_jatuh_tempo" id="tanggal_jatuh_tempo" class="form-control">
+                    <div id="kolomTempo" class="d-none border p-3 rounded bg-light">
+                        <div class="mb-3">
+                            <label class="form-label small font-weight-bold">Jenis / Keterangan Tempo</label>
+                            <input type="text" name="jenis_tempo" class="form-control" placeholder="Misal: Nota Toko, Supplier Tepung">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small font-weight-bold text-danger">Tanggal Jatuh Tempo</label>
+                            <input type="date" name="tanggal_jatuh_tempo" id="inputJatuhTempo" class="form-control">
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -297,16 +300,17 @@
 <script src="{{ asset('js/bahan.js') }}"></script> 
 <script>
     // Pastikan fungsi toggle jatuh tempo tetap berjalan aman
-    function toggleJatuhTempo(val) {
-        const inputTempo = document.getElementsByName('tanggal_jatuh_tempo')[0];
-        if(val === 'cash') {
-            inputTempo.value = '';
-            inputTempo.disabled = true;
+    function toggleJatuhTempoModal(val) {
+        const kolomTempo = document.getElementById('kolomTempo');
+        const inputJatuhTempo = document.getElementById('inputJatuhTempo');
+        if (val === 'tempo') {
+            kolomTempo.classList.remove('d-none');
+            inputJatuhTempo.required = true;
         } else {
-            inputTempo.disabled = false;
+            kolomTempo.classList.add('d-none');
+            inputJatuhTempo.required = false;
+            inputJatuhTempo.value = '';
         }
     }
-    // Jalankan sekali saat load halaman awal
-    toggleJatuhTempo('cash');
 </script>
 @endpush

@@ -70,7 +70,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Satuan Produksi / Terkecil (Acuan Resep Dapur)</label>
+                    <label class="form-label">Satuan Produksi /kecil (Acuan Resep Dapur)</label>
                     <select name="satuan_produksi_id" class="form-select" required>
                         <option value="">-- Pilih Satuan Produksi --</option>
                         @foreach($daftarSatuan as $satuan)
@@ -82,12 +82,12 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="konversi_nilai" class="form-label">Nilai Konversi (1 Satuan Besar = Berapa Satuan Terkecil?)</label>
+                    <label for="konversi_nilai" class="form-label">Nilai Konversi (1 Satuan Besar = Berapa Satuan kecil?)</label>
                     <input type="number" class="form-control" id="konversi_nilai" name="konversi_nilai" value="{{ $bahan->konversi_nilai ?? 1 }}" min="1" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="stok_minimum" class="form-label">Stok Minimum Warning (Dalam Satuan Terkecil)</label>
+                    <label for="stok_minimum" class="form-label">Stok Minimum Warning (Dalam Satuan kecil/produksi)</label>
                     <div class="input-group">
                         <input type="number" class="form-control" id="stok_minimum" name="stok_minimum" value="{{ $bahan->stok_minimum }}" required>
                         <span class="input-group-text bg-light text-muted">{{ $bahan->satuanProduksi->nama_satuan ?? 'pcs' }}</span>

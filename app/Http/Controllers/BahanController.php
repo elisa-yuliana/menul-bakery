@@ -12,12 +12,11 @@ class BahanController extends Controller
 {
     public function index()
     {
-        // Tetap gunakan eager loading untuk data relasi satuan
         $bahans = Bahan::with(['satuanPembelian', 'satuanProduksi'])->get();
         
         $daftarSatuan = Satuan::all(); 
         
-        // 2. LOGIKA JATUH TEMPO PINDAH MEMBACA TABEL BATCH
+        // LOGIKA JATUH TEMPO TABEL BATCH
         $hseminggu = Carbon::now()->addDays(7)->toDateString();
         $datajatuhtempo = BahanBatch::with('bahan')
                                     ->jatuhTempoKritis($hseminggu)
@@ -29,7 +28,7 @@ class BahanController extends Controller
 
     public function store(Request $request)
 {
-    // 1. Tambah validasi untuk menangkap input stok & transaksi dari modal
+    // 1. Validasi input data bahan dan batch awal
     $request->validate([
         'nama_bahan'          => 'required|string|max:255',
         'satuan_pembelian_id' => 'required|exists:satuans,id', 
@@ -44,13 +43,14 @@ class BahanController extends Controller
         'harga'               => 'required|numeric|min:0',
         'tanggal_expired'     => 'required|date',
         'metode_pembayaran'   => 'required|in:cash,tempo',
-        'tanggal_jatuh_tempo' => 'required_if:metode_pembayaran,tempo|nullable|date',
+        'jenis_tempo'         => 'required_if:metode_pembayaran,tempo|nullable|string',
+        'tanggal_jatuh_tempo' => 'required_if:metode_pembayaran,tempo|nullable|date|after:today',
     ]);
 
-    // 2. Hitung total stok terkecil berdasarkan nilai konversi
+    // Hitung total stok terkecil berdasarkan nilai konversi
     $totalStokTerkecil = $request->jumlah_stok * $request->konversi_nilai;
 
-    // 3. Simpan data induk Master Bahan
+    // Simpan data induk Master Bahan
     $bahan = Bahan::create([
         'nama_bahan'          => $request->nama_bahan,
         'nama_merek'          => $request->nama_merek,
@@ -75,8 +75,9 @@ class BahanController extends Controller
             'stok_sisa'           => $totalStokTerkecil,
             'harga'               => $request->harga,
             'tanggal_expired'     => $request->tanggal_expired,
-            'metode_pembayaran'   => $request->metode_pembayaran,
-            'tanggal_jatuh_tempo' => $request->metode_pembayaran == 'tempo' ? $request->tanggal_jatuh_tempo : null,
+            'metode_pembayaran'  => $request->metode_pembayaran,
+            'jenis_tempo'        => $request->metode_pembayaran == 'tempo' ? $request->jenis_tempo : null,
+            'tanggal_jatuh_tempo'=> $request->metode_pembayaran == 'tempo' ? $request->tanggal_jatuh_tempo : null,
         ]);
     }
 
@@ -116,7 +117,7 @@ class BahanController extends Controller
             'stok_minimum'        => $request->stok_minimum,
         ]);
 
-        return redirect()->route('bahan.index')->with('success', 'Master data bahan berhasil diperbarui!');
+        return redirect()->route('bahan.index')->with('success', 'Data bahan berhasil diperbarui!');
     }
 
     public function destroy($id)

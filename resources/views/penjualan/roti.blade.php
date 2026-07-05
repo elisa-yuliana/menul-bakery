@@ -51,7 +51,6 @@
                                     <th>No</th>
                                     <th>Nama Roti</th>
                                     <th>Kategori</th>
-                                    <th>Harga</th>
                                     <th style="width: 250px;">Aksi</th>
                                 </tr>
                             </thead>
@@ -61,7 +60,6 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td class="text-left font-weight-bold nama-roti-row">{{ $roti->nama_roti }}</td>
                                         <td><span class="badge badge-secondary p-2 text-dark">{{ $roti->kategori ?? '-' }}</span></td>
-                                        <td class="text-right">Rp {{ number_format($roti->harga_jual, 0, ',', '.') }}</td>
                                         <td>
                                             <div class="d-flex justify-content-center gap-1">
                                                 <button type="button" class="btn btn-sm btn-warning text-white font-weight-bold mr-1" data-bs-toggle="modal" data-bs-target="#modalResep{{ $roti->id }}">
@@ -113,11 +111,6 @@
                         <label class="text-muted font-weight-bold small">NAMA ROTI</label>
                         <input type="text" name="nama_roti" class="form-control" placeholder="Contoh: Roti Cokelat Lumer" required style="height: 40px;">
                     </div>
-                    <div class="form-group mb-3">
-                        <label class="text-muted font-weight-bold small">HARGA JUAL (RP)</label>
-                        <input type="text" class="form-control input-harga" id="harga_display" data-target="harga_jual" value="{{ old('harga_jual', 0) }}">
-                        <input type="hidden" name="harga_jual" id="harga_jual" value="{{ old('harga_jual', 0) }}">
-                    </div>
                     <div class="form-group mb-4">
                         <label class="text-muted font-weight-bold small">KATEGORI (OPSIONAL)</label>
                         <input type="text" name="kategori" class="form-control" placeholder="Contoh: Roti Manis / Tawar" style="height: 40px;">
@@ -145,7 +138,7 @@
                 </div>
                 <form action="{{ route('roti.resep.store', $roti->id) }}" method="POST">
                     @csrf
-                    <div class="modal-body text-left p-4">
+                    <div class="modal-body text-left p-4 ">
                         
                         <!-- Yield / Porsi Standar -->
                         <div class="card mb-4 border-0 shadow-sm" style="border-left: 5px solid #ffc107 !important; background-color: #fffdf5; border-radius: 8px;">
@@ -169,73 +162,69 @@
 
                         <h6 class="font-weight-bold text-secondary mb-3">Daftar Takaran Bahan Baku</h6>
                         <div class="table-responsive">
-                            <table class="table table-bordered align-middle text-center" id="tabelBahan{{ $roti->id }}">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th>Pilih Bahan Baku</th>
-                                        <th style="width: 250px;">Takaran / Jumlah Dibutuhkan</th>
-                                        <th style="width: 70px;">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($roti->bahans as $bhn)
-                                    <tr>
-                                        <td>
-                                            <select name="bahan_id[]" class="form-control select-bahan" required>
-                                                @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_produksi -->
-                                                    <option value="{{ $masterBahan->id }}" 
-                                                            data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}"
-                                                            {{ $masterBahan->id == $bhn->id ? 'selected' : '' }}>
-                                                        {{ $masterBahan->nama_bahan }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <div class="input-group">
-                                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center font-weight-bold" value="{{ $bhn->pivot->jumlah_dibutuhkan }}" required min="0.001">
-                                                <!-- Mengubah label inisial dari data tersimpan menggunakan $bhn->satuan_produksi -->
-                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">{{ $bhn->satuanProduksi->nama_satuan ?? 'gram' }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
-                                        </td>
-                                    </tr>
-                                    @empty
-                                    <tr>
-                                        <td>
-                                            <select name="bahan_id[]" class="form-control select-bahan" required>
-                                                <option value="" disabled selected>-- Pilih Bahan Baku --</option>
-                                                @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan_produksi -->
-                                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <div class="input-group">
-                                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
-                                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
-                                        </td>
-                                    </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-
+                        <table class="table table-bordered align-middle text-center" id="tabelBahan{{ $roti->id }}">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Pilih Bahan Baku</th>
+                                    <th style="width: 250px;">Takaran / Jumlah Dibutuhkan</th>
+                                    <th style="width: 70px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($roti->bahans as $bhn)
+                                <tr>
+                                    <td>
+                                        <select name="bahan_id[]" class="form-select js-select2 select-bahan" style="width: 100%" required>
+                                            @foreach(\App\Models\Bahan::all() as $masterBahan)
+                                                <option value="{{ $masterBahan->id }}" 
+                                                        data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}"
+                                                        {{ $masterBahan->id == $bhn->id ? 'selected' : '' }}>
+                                                    {{ $masterBahan->nama_bahan }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center font-weight-bold" value="{{ $bhn->pivot->jumlah_dibutuhkan }}" required min="0.001">
+                                            <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">{{ $bhn->satuanProduksi->nama_satuan ?? 'gram' }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td>
+                                        <select name="bahan_id[]" class="form-select js-select2 select-bahan" style="width: 100%" required>
+                                            <option value="" disabled selected>-- Pilih Bahan Baku --</option>
+                                            @foreach(\App\Models\Bahan::all() as $masterBahan)
+                                                <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                                            <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
+                                    </td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                         <button type="button" class="btn btn-primary btn-sm font-weight-bold mt-2 tambah-bahan-btn" data-id="{{ $roti->id }}">
                             + Tambah Baris Bahan
                         </button>
                     </div>
                     <div class="modal-footer bg-light">
                         <button type="button" class="btn btn-secondary font-weight-bold" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-dark font-weight-bold text-warning">Simpan Resep</button>
+                        <button type="submit" class="btn btn-primary font-weight-bold text-white">Simpan Resep</button>
                     </div>
                 </form>
             </div>
@@ -286,66 +275,89 @@
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/format-rupiah.js') }}"></script>
     <script src="{{ asset('js/search-bahan.js') }}"></script>
+    <script src="{{ asset('js/bahan.js') }}"></script> 
+    <script src="{{ asset('js/select2.min.js') }}"></script>
     
     <script>
-        $(document).ready(function() {
-            // Handler perubahan dropdown bahan untuk mengganti label teks satuan secara dinamis
-            $(document).on('change', '.select-bahan', function() {
-                var opsiTerpilih = $(this).find(':selected');
-                var satuanProduksi = opsiTerpilih.data('satuan') || 'gram';
-                
-                // Cari elemen label satuan di dalam baris yang sama, lalu ubah teksnya
-                $(this).closest('tr').find('.satuan-label').text(satuanProduksi);
+    $(document).ready(function() {
+        // --- 1. FUNGSI INISIALISASI SELECT2 ---
+        function aktifkanSelect2(elemen) {
+            elemen.select2({
+                placeholder: '-- Pilih Bahan Baku --',
+                allowClear: true,
+                width: '100%',
+                // Menghindari bug pencarian macet jika tabel berada di dalam Modal Bootstrap
+                dropdownParent: elemen.closest('.modal').length ? elemen.closest('.modal') : $(document).body
             });
+        }
 
-            // Tambah baris resep dinamis
-            $('.tambah-bahan-btn').click(function() {
-                var rotiId = $(this).data('id');
-                var tabelBody = $('#tabelBahan' + rotiId + ' tbody');
-                
-                var barisBaru = `
-                    <tr>
-                        <td>
-                            <select name="bahan_id[]" class="form-control select-bahan" required>
-                                <option value="" disabled selected>-- Pilih Bahan Baku --</option>
-                                @foreach(\App\Models\Bahan::all() as $masterBahan)
-                                    <!-- Mengubah data-satuan menjadi $masterBahan->satuan -->
-                                    <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
-                                @endforeach
-                            </select>
-                        </td>
-                        <td>
-                            <div class="input-group">
-                                <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
-                                <!-- Default awal baris baru menggunakan strip (-) sebelum dipilih -->
-                                <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
-                            </div>
-                        </td>
-                        <td>
-                            <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
-                        </td>
-                    </tr>
-                `;
-                tabelBody.append(barisBaru);
-            });
+        // Jalankan Select2 saat halaman pertama kali dibuka
+        $('.js-select2, .select-bahan').each(function() {
+            aktifkanSelect2($(this));
+        });
 
-            // Hapus baris resep (min 1)
-            $(document).on('click', '.hapus-baris', function() {
-                var tbody = $(this).closest('tbody');
-                if (tbody.find('tr').length > 1) {
-                    $(this).closest('tr').remove();
-                } else {
-                    alert('Form resep adonan minimal harus memiliki 1 jenis bahan baku!');
-                }
-            });
+        // --- 2. HANDLER PERUBAHAN DROPDOWN BAHAN ---
+        // Catatan: Jika menggunakan Select2, event yang ditangkap adalah 'select2:select' bukan 'change'
+        $(document).on('change select2:select', '.select-bahan, .js-select2', function() {
+            var opsiTerpilih = $(this).find(':selected');
+            var satuanProduksi = opsiTerpilih.data('satuan') || 'gram';
+            
+            // Cari elemen label satuan di dalam baris yang sama, lalu ubah teksnya
+            $(this).closest('tr').find('.satuan-label').text(satuanProduksi);
+        });
 
-            // Fitur pencarian lokal varian roti
-            $('#cariRoti').on('keyup', function() {
-                var value = $(this).val().toLowerCase();
-                $("#tabelDaftarRoti tbody tr").filter(function() {
-                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-                });
+        // --- 3. TAMBAH BARIS RESEP DINAMIS ---
+        $('.tambah-bahan-btn').click(function() {
+            var rotiId = $(this).data('id');
+            var tabelBody = $('#tabelBahan' + rotiId + ' tbody');
+            
+            // Menambahkan class 'js-select2' agar seragam dengan HTML awal Anda
+            var barisBaru = `
+                <tr>
+                    <td>
+                        <select name="bahan_id[]" class="form-control select-bahan js-select2" required>
+                            <option value="" disabled selected>-- Pilih Bahan Baku --</option>
+                            @foreach(\App\Models\Bahan::all() as $masterBahan)
+                                <option value="{{ $masterBahan->id }}" data-satuan="{{ $masterBahan->satuanProduksi->nama_satuan ?? 'gram' }}">{{ $masterBahan->nama_bahan }}</option>
+                            @endforeach
+                        </select>
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <input type="number" name="jumlah_dibutuhkan[]" step="any" class="form-control text-center" placeholder="Takaran" required min="0.001">
+                            <span class="input-group-text bg-light text-muted satuan-label" style="min-width: 70px;">-</span>
+                        </div>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm hapus-baris">Hapus</button>
+                    </td>
+                </tr>
+            `;
+            
+            // Masukkan baris baru ke tabel
+            var elemenBarisBaru = $(barisBaru).appendTo(tabelBody);
+            
+            // AKTIFKAN SELECT2 HANYA UNTUK SELECT BARU YANG BARUSAN DI-APPEND
+            aktifkanSelect2(elemenBarisBaru.find('.js-select2'));
+        });
+
+        // --- 4. HAPUS BARIS RESEP ---
+        $(document).on('click', '.hapus-baris', function() {
+            var tbody = $(this).closest('tbody');
+            if (tbody.find('tr').length > 1) {
+                $(this).closest('tr').remove();
+            } else {
+                alert('Form resep adonan minimal harus memiliki 1 jenis bahan baku!');
+            }
+        });
+
+        // --- 5. FITUR PENCARIAN LOKAL VARIAN ROTI ---
+        $('#cariRoti').on('keyup', function() {
+            var value = $(this).val().toLowerCase();
+            $("#tabelDaftarRoti tbody tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
             });
         });
-    </script>
+    });
+</script>
 @endpush
