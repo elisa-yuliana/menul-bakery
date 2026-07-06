@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="alert alert-warning py-2 mb-3 small">
-                    <i class="bi bi-exclamation-triangle"></i> Kuantitas <strong>Total Stok Saat Ini</strong> hanya dapat berubah otomatis secara akurat melalui alur mutasi menu <strong>Bahan Masuk</strong> dan <strong>Bahan Keluar</strong> demi menjaga integritas antrean FIFO.
+                    <i class="bi bi-exclamation-triangle"></i> Kuantitas <strong>Total Stok Saat Ini</strong> hanya dapat berubah otomatis secara akurat melalui alur mutasi menu <strong>Bahan Masuk</strong> dan <strong>Bahan Keluar</strong> demi menjaga integritas antrean bahan.
                 </div>
 
                 <div class="mb-3">

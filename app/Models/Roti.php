@@ -9,7 +9,7 @@ class Roti extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama_roti', 'harga_jual', 'kategori'];
+    protected $fillable = ['nama_roti', 'kategori'];
 
     // Relasi ke tabel penjualan
     public function penjualan()

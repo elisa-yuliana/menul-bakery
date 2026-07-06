@@ -50,7 +50,7 @@
                         </form>
 
                         <h6 class="m-0 font-weight-bold text-muted small fw-bold d-none d-md-block">
-                            Menul Bakery Realtime Report
+                            laporan bahan masuk & keluar menul bakery
                         </h6>
                     </div>
                         <div class="card-body">
@@ -61,6 +61,7 @@
                                                     <th style="width: 5%">No</th>
                                                     <th>Tanggal</th>
                                                     <th>Nama Bahan</th>
+                                                    <th>Nama Merek</th>
                                                     <th class="text-center">Status</th>
                                                     <th class="text-center">Jumlah Awal</th>
                                                     <th class="text-center">Jumlah</th>
@@ -75,9 +76,11 @@
                                                     <td>{{ $index + 1 }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td>
                                                     <td><strong>{{ strtoupper($item['nama_bahan']) }}</strong></td>
+                                                    <td><strong>{{ strtoupper($item['nama_merek']) }}</strong></td>
                                                     <td class="text-center">
                                                         <span class="badge {{ $item['jenis'] == 'Masuk' ? 'bg-success' : 'bg-danger' }}">
                                                             {{ $item['jenis'] }}
+                                                        </span>
                                                     </td>
                                                     <td class="text-center">
                                                         {{ is_numeric($item['stok_awal']) ? (floor($item['stok_awal']) == $item['stok_awal'] ? number_format($item['stok_awal'], 0, ',', '.') : number_format($item['stok_awal'], 1, ',', '.')) : $item['stok_awal'] }}
@@ -111,7 +114,7 @@
                                                     {{-- Kolom Keterangan Indikator --}}
                                                     <td class="text-center">
                                                         @if($item['stok_sekarang'] <= $item['stok_minimum'])
-                                                            <span class="badge bg-danger text-white px-2 py-1" style="font-size: 11px;">Harus Order Lagi!</span>
+                                                            <span class="badge bg-danger text-white px-2 py-1" style="font-size: 11px;">Harus restok!</span>
                                                         @else
                                                             <span class="badge bg-light text-success border border-success px-2 py-1" style="font-size: 11px;">Aman</span>
                                                         @endif

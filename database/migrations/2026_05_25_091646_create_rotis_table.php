@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('rotis', function (Blueprint $table) {
             $table->id();
             $table->string('nama_roti');
-            $table->integer('harga_jual');
             $table->string('kategori')->nullable();
             $table->timestamps();
         });

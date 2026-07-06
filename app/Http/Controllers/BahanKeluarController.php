@@ -89,7 +89,7 @@ class BahanKeluarController extends Controller
                 'jumlah_keluar'  => $jumlahKeluarFinal, // Disimpan dalam takaran terkecil agar seragam di database
                 'stok_sekarang'  => $stokSekarang,
                 'tanggal_keluar' => $request->tanggal_keluar,
-                'keterangan'     => $request->keterangan ?? 'Pengeluaran manual (FIFO)',
+                'keterangan'     => $request->keterangan ?? 'Pengeluaran manual bahan',
             ]);
 
             // Update master data stok di tabel 'bahans'
@@ -130,7 +130,7 @@ class BahanKeluarController extends Controller
             $totalKeluar = ($jumlahProduksi / $porsiResep) * $jumlahDibutuhkan;
 
             if ($bahan->jumlah_stok < $totalKeluar) {
-                return redirect()->back()->with('error', "Stok gagal dipotong! Kebutuhan {$bahan->nama_bahan} adalah {$totalKeluar} gram, sedangkan stok gudang hanya sisa {$bahan->jumlah_stok} gram.");
+                return redirect()->back()->with('error', "Stok gagal dipotong! Kebutuhan {$bahan->nama_bahan} adalah {$totalKeluar} " . ($bahan->satuanProduksi->nama_satuan ?? 'gram') . ", sedangkan stok gudang hanya sisa {$bahan->jumlah_stok} " . ($bahan->satuanProduksi->nama_satuan ?? 'gram') . ".");
             }
         }
 
@@ -155,7 +155,7 @@ class BahanKeluarController extends Controller
                     'jumlah_keluar' => $totalKeluar,
                     'stok_sekarang' => $stokSekarang,
                     'tanggal_keluar' => $request->tanggal_keluar,
-                    'keterangan' => "Otomatis produksi {$jumlahProduksi} pcs {$roti->nama_roti} (FIFO)",
+                    'keterangan' => $request->keterangan ?? "Otomatis produksi {$jumlahProduksi} pcs {$roti->nama_roti}",
                 ]);
 
                 // Update sisa stok utama di tabel bahans
@@ -164,7 +164,7 @@ class BahanKeluarController extends Controller
             }
 
             DB::commit();
-            return redirect()->back()->with('success', "Berhasil mencatat produksi {$jumlahProduksi} pcs {$roti->nama_roti}. Stok otomatis terpotong berdasarkan antrean FIFO!");
+            return redirect()->back()->with('success', "Berhasil mencatat produksi {$jumlahProduksi} pcs {$roti->nama_roti}.");
 
         } catch (\Exception $e) {
             DB::rollBack();

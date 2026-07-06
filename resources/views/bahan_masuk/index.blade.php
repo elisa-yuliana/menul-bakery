@@ -44,7 +44,7 @@
                         <th>Jumlah Stok Awal</th>
                         <th>Jumlah Stok Tambah</th>
                         <th>Jumlah Total</th>
-                        <th>HPP</th>
+                        <th>Harga</th>
                         <th>Tanggal Expired</th>
                     </tr>
                 </thead>

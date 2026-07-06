@@ -20,9 +20,7 @@
         /* Keterangan Indikator */
         .status-aman { color: #2e7d32; font-weight: bold; }
         .status-order { color: #c62828; font-weight: bold; }
-        
-        /* Highlight baris jika di bawah stok minimum */
-        .bg-danger-light { background-color: #fffe00; } /* Dompdf render warna tipis lebih aman pakai hex soft atau biarkan putih bersih agar terbaca */
+       
     </style>
 </head>
 <body>
@@ -43,6 +41,7 @@
                 <th width="5%">No</th>
                 <th width="15%">Tanggal</th>
                 <th width="25%">Nama Bahan</th>
+                <th width="25%">Nama Merek</th>
                 <th width="10%">Status</th>
                 <th width="15%">Jumlah Awal</th>
                 <th width="15%">Jumlah</th>
@@ -57,6 +56,7 @@
                 <td class="text-center">{{ $index + 1 }}</td>
                 <td class="text-center">{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td>
                 <td class="text-left"><strong>{{ strtoupper($item['nama_bahan']) }}</strong></td>
+                <td class="text-center"><strong>{{ strtoupper($item['nama_merek']) }}</strong></td>
                 <td class="text-center {{ $item['jenis'] == 'Masuk' ? 'text-masuk' : 'text-keluar' }}">
                     {{ $item['jenis'] }}
                 </td>

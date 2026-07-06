@@ -130,7 +130,7 @@ class BahanMasukController extends Controller
             $bahan->save();
 
             DB::commit();
-            return redirect()->back()->with('success', 'Data bahan masuk berhasil dikonversi dan disimpan ke sistem Batch FIFO!');
+            return redirect()->back()->with('success', 'Data bahan masuk berhasil dikonversi dan disimpan ke sistem!');
 
         } catch (\Exception $e) {
             DB::rollBack();

@@ -50,6 +50,7 @@ class LaporanController extends Controller
             'id' => $item->id,
             'tanggal' => $item->tanggal_masuk,
             'nama_bahan' => $item->bahan->nama_bahan ?? 'Bahan Dihapus',
+            'nama_merek' => $item->bahan->nama_merek ?? '-',
             'stok_awal' => $item->stok_sekarang - $item->jumlah_masuk, // 🌟 HITUNG STOK AWAL MASUK
             'jumlah' => $item->jumlah_masuk,
             'satuan' => $namaSatuan, 
@@ -69,6 +70,7 @@ class LaporanController extends Controller
             'id' => $item->id,
             'tanggal' => $item->tanggal_keluar,
             'nama_bahan' => $item->bahan->nama_bahan ?? 'Bahan Dihapus',
+            'nama_merek' => $item->bahan->nama_merek ?? '-',
             'stok_awal' => $item->stok_sekarang + $item->jumlah_keluar, // 🌟 HITUNG STOK AWAL KELUAR
             'jumlah' => $item->jumlah_keluar,
             'satuan' => $namaSatuan, 
