@@ -53,7 +53,7 @@
                     </li>
                     <li class="nav-item mb-2">
                         <a class="nav-link text-white {{ request()->is('satuan') ? ' active' : '' }}" href="{{ route('satuan.index') }}">
-                            <img src="{{ asset('img/icons/box-seam-fill.svg') }}" class="me-2 icon-putih"> Satuan
+                            <img src="{{ asset('img/icons/box2-fill.svg') }}" class="me-2 icon-putih"> Satuan
                         </a>
                     </li>
                     <!-- @if (auth()->user()->role === 'admin') -->
